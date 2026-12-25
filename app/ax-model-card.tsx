@@ -1,3 +1,5 @@
+import { downloadTable } from "./download-file";
+
 export type ModelTerm = {
   id: string;
   label: string;
@@ -74,8 +76,16 @@ function IntervalTable({ terms, unit, title }: { terms: ModelTerm[]; unit: strin
 export default function AxModelCard({ model }: { model: AnalysisModel }) {
   const isLogitSensitivity = model.id === "readiness_lag21_joint_logit_probability_sensitivity";
   const probabilityContrastsOnly = model.coefficients.some((term) => term.scale === "log_odds_audit_only") && model.contrasts.some((term) => term.scale === "standardized_probability_change");
-  const focalTerms = model.coefficients.filter((term) => !/^(const$|industry_|log_employees$|union_)/.test(term.id));
-  const controlTerms = model.coefficients.filter((term) => !focalTerms.includes(term));
+  const isFocal = (term: ModelTerm) => !/^(const$|industry_|log_employees$|union_)/.test(term.id);
+  // The public-private differences are also interaction coefficients. The same test must not appear a second time without its corrected p.
+  const corrected = (term: ModelTerm) => model.contrasts.find((other) => typeof other.p_holm === "number" && Math.abs((other.beta ?? NaN) - (term.beta ?? NaN)) < 1e-9 && Math.abs((other.se ?? NaN) - (term.se ?? NaN)) < 1e-9)?.p_holm;
+  const focalTerms = model.coefficients.filter(isFocal).map((term) => ({ ...term, p_holm: term.p_holm ?? corrected(term) }));
+  const controlTerms = model.coefficients.filter((term) => !isFocal(term));
+  // The file holds the coefficients shown here. Log odds stay out of it, as they stay off the screen.
+  const shownTerms = [...model.contrasts, ...(probabilityContrastsOnly ? [] : [...focalTerms, ...controlTerms])];
+  const save = () => downloadTable(`회귀계수_${model.id}`, ["모형", "종속변수", "변수", "증가 단위", "계수", "표준오차", "95% 하한", "95% 상한", "p", "Holm 보정 p", "단위", "분석 수"],
+    shownTerms.map((term) => [model.title, model.outcome, term.label, term.increment, term.beta, term.se, term.ci_low, term.ci_high, term.p, term.p_holm, model.unit === "probability" || probabilityContrastsOnly ? "확률(0.01이 1%p)" : "원척도 점수", model.n]),
+    [["방법", model.method], ["통제", model.controls.join(" · ")], ...model.warnings.map((warning) => ["주의", warning])]);
   return (
     <article className="ai-panel ax-model-card" id={`model-${model.id}`}>
       <header className="ax-model-heading">
@@ -88,6 +98,7 @@ export default function AxModelCard({ model }: { model: AnalysisModel }) {
         {model.contrasts.length > 0 ? <section className="ax-direct-contrast"><h4>{probabilityContrastsOnly ? "공통분포 표준화 확률 차이" : "공공·민간의 차이를 직접 검정"}</h4><p>{probabilityContrastsOnly ? "로짓 원계수(log odds)는 감사용으로 숨기고, 같은 완전사례 공변량 분포에서 계산한 확률 차이만 %p로 제시합니다. 한쪽만 유의하다는 이유로 부문 차이를 선언하지 않습니다." : "각 부문의 연관과 그 차이를 같은 모형에서 계산합니다. 한쪽만 유의하다는 이유로 부문 차이를 선언하지 않습니다."}</p><IntervalTable terms={model.contrasts} unit={probabilityContrastsOnly ? "probability" : model.unit} title={probabilityContrastsOnly ? "표준화 확률 변화와 공공−민간 차이" : "부문별 연관과 공공−민간 차이"} /></section> : null}
         {!probabilityContrastsOnly && focalTerms.length > 0 ? <IntervalTable terms={focalTerms} unit={model.unit} title="다중회귀 핵심 계수" /> : null}
       </> : <p className="ai-model-caution">{isLogitSensitivity && model.status === "withheld" ? `${model.withheld_reason ?? "일부 범주 결과의 편중·분리 진단으로 로짓 확률 대비를 보류했습니다."} 빈 계수는 효과 없음이나 0으로 해석하지 않습니다.` : "유효 표본·응답 변이 등의 조건을 충족하지 않아 계수를 제시하지 않습니다. 0 또는 효과 없음으로 해석하지 않습니다."}</p>}
+      {model.status === "estimated" ? <div className="public-result-bar"><p className="public-result-count">표로 받기<small>반올림하지 않은 계수, 표준오차, 구간, p값이 들어갑니다.</small></p><button type="button" onClick={save}>계수 {shownTerms.length}개 내려받기(CSV)</button></div> : null}
       <details className="ax-model-details"><summary>통제변수와 해석상 주의</summary><p><strong>통제:</strong> {model.controls.length ? model.controls.join(" · ") : "모형 설명 참조"}</p>{probabilityContrastsOnly ? <p className="ai-perception-note">로짓 원계수는 확률 차이와 단위가 달라 이 화면에 표시하지 않습니다. {model.same_complete_case_as ? `완전사례 표본은 ${model.same_complete_case_as}와 같습니다. ` : ""}{model.standardization?.target ? `표준화 대상: ${model.standardization.target}. ` : ""}{model.standardization?.trimming ? `절단: ${model.standardization.trimming}. ` : ""}{model.standardization?.caveat ?? ""}</p> : controlTerms.length > 0 ? <IntervalTable terms={controlTerms} unit={model.unit} title="통제·절편 계수" /> : null}<ul>{model.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></details>
     </article>
   );

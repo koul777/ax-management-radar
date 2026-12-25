@@ -48,6 +48,22 @@ class TransformationTests(unittest.TestCase):
         self.assertEqual(zero["responses"][2]["share"], 1)
         self.assertTrue(all(x["weighted_share"] is None for x in zero["responses"]))
 
+    def test_answers_do_not_reveal_the_one_place_without_a_weight(self):
+        frame = pd.DataFrame({"value": [1.0, 1, 2, 2, 2, 99], "c_wgt23": [1, 1, 1, 1, np.nan, 1]})
+        categories = [{"code": 1, "label": "예"}, {"code": 2, "label": "아니요"}, {"code": 99, "label": "모름"}]
+        for actual in [MODULE.distribution(frame, "value"), MODULE.categorical_distribution(frame, "value", categories, 6)]:
+            self.assertEqual((actual["valid_n"], actual["weighted_n"]), (6, 5))
+            self.assertEqual([row["n"] for row in actual["responses"]], [2, 3, 1])
+            self.assertFalse(any("weighted_n" in row for row in actual["responses"]))
+
+    def test_industries_outside_the_common_model_are_published_as_one_row(self):
+        counts = pd.DataFrame({0: [900, 50, 1, 40], 1: [2, 6, 8, 0]}, index=["C", "K", "O", "I"])
+        rows = MODULE.industry_support_rows(counts, ["K"])
+        self.assertEqual([(row["industry"], row["public_n"], row["private_n"]) for row in rows], [("K", 6, 50), ("other", 10, 941)])
+        self.assertEqual([sum(row[key] for row in rows) for key in ("public_n", "private_n")], [16, 991])
+        with self.assertRaisesRegex(ValueError, "one to four places"):
+            MODULE.industry_support_rows(counts.drop(index="O"), ["K"])
+
     def test_full_covariance_contrast_not_root_sum_squared_se(self):
         params = pd.Series({"ai": 0.2, "ai_public": -0.1})
         covariance = pd.DataFrame([[0.04, -0.03], [-0.03, 0.09]], index=params.index, columns=params.index)
@@ -309,8 +325,10 @@ class RawDataTests(unittest.TestCase):
         self.assertIn("준완전분리", logit["withheld_reason"])
         self.assertTrue(logit["diagnostics"]["separation"]["detected"])
         self.assertEqual(logit["diagnostics"]["separation"]["type"], "quasi_complete")
-        zero_event_industries = {row["industry"] for row in logit["diagnostics"]["industry_event_counts"] if row["events"] == 0}
-        self.assertTrue({"L", "P"}.issubset(zero_event_industries))
+        # The counts behind the separation stay out of the release: one of these industries has four places.
+        self.assertNotIn("industry_event_counts", logit["diagnostics"])
+        adopters = MODULE.readiness_cohort(self.raw)[0].groupby("industry", observed=True).ai.sum()
+        self.assertTrue({"L", "P"}.issubset(adopters.index[adopters.eq(0)]))
         lpm_models = [model for model in models if model["id"] != logit["id"]]
         expected = [(2137, 86, 18), (2137, 86, 18), (1931, 85, 18), (2079, 81, 17), (575, 55, 11), (2369, 96, 21)]
         for model, (n, public_n, public_events) in zip(lpm_models, expected):

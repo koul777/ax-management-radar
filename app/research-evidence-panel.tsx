@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import evidence from "./data/research-evidence.json";
+import AiUseComparison from "./ai-use-comparison";
 import { ViewLink } from "./view-link";
 
 type Tier = "all" | "primary_text" | "text_index" | "abstract_index" | "metadata";
@@ -27,6 +28,7 @@ export default function ResearchEvidencePanel() {
   return <section className="ax-dashboard research-evidence" aria-labelledby="research-title">
     <header className="ai-dashboard-header"><div><span>EVIDENCE &amp; DATA SCOPE</span><h1 id="research-title">근거·자료</h1><p>실제 제공 자료를 사용한 연구와 이번 분석 제안을 분리합니다. 논문·보고서의 표현은 확인한 설계 범위를 넘는 인과효과로 읽지 않습니다.</p></div><small>검토 기준 {evidence.updated}</small></header>
     <section className="ai-panel research-reading-key"><h2>이 화면을 읽는 순서</h2><div><article><strong>관측분포</strong><p>누가 어떤 응답을 했는지와 분모를 보여줍니다.</p></article><article><strong>통제 후 연관</strong><p>모형 안에서의 조건부 관계입니다. 한 p값이 같은 효과를 증명하지 않습니다.</p></article><article><strong>인과검증 필요</strong><p>시작점·기저상태·교란·공통 비교범위·추론설계를 별도로 확인해야 합니다.</p></article></div></section>
+    <AiUseComparison />
     <section className="ai-panel research-proposal"><span>OUR PROPOSAL · 발표 연구와 별도</span><h2>현재 대시보드의 해석 위계</h2><p>주 분석은 2023 관측보다 앞선 2021 관리특성과 2023 AI 현재 활용의 <b>조건부 연관</b>입니다. AI 최초 도입 전임은 미보장입니다. AI 사용자 내부의 협의·재교육·전략/가이드라인 응답은 각각의 관측분포로 보며, 일반 관리–혁신 및 AI–혁신은 보조 분석입니다.</p></section>
     <section className="ai-panel"><div className="ai-panel-heading"><div><span>ACTUAL STUDIES USING PROVIDED DATA</span><div><h2>핵심 연구 {evidence.studies.length}편</h2><p>연구마다 X·Y·기제·통제·방법과 확인 수준을 함께 기록했습니다. 펼쳐서 전이 한계와 공개 근거 링크를 확인하세요.</p></div></div></div>
       <div className="research-filters" role="group" aria-label="근거 연구 필터"><label>자료<select value={dataset} onChange={(event) => setDataset(event.target.value)}><option value="all">전체 자료</option>{datasets.map((name) => <option key={name} value={name}>{name}</option>)}</select></label><label>근거 수준<select value={tier} onChange={(event) => setTier(event.target.value as Tier)}><option value="all">전체 수준</option><option value="primary_text">본문 확인</option><option value="text_index">본문 검색 색인</option><option value="abstract_index">초록·서지 확인</option><option value="metadata">공식자료·목차 확인</option></select></label><p role="status">{filtered.length} / {evidence.studies.length}편 표시</p></div>

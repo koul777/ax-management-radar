@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type SyntheticEvent } from "react";
 import payload from "./data/public-institution-innovation.json";
-import { downloadFile } from "./download-file";
+import { downloadFile, downloadTable } from "./download-file";
 import { agencyRows, localRows, matchesName, toCsv, type AgencyRecord, type LocalRecord } from "./institution-lookup";
 import { ViewLink } from "./view-link";
 
@@ -36,6 +36,14 @@ function formatValue(row: Observation) {
   const value = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 }).format(row.value);
   const unit = { percent: "%", institutions: "개 기관", persons: "명", KRW_100million: "억원", cases: "건", index_0_100: "점" }[row.unit] ?? row.unit;
   return `${value}${unit}`;
+}
+
+const observationUnit = (unit: string) => ({ percent: "%", institutions: "개 기관", persons: "명", KRW_100million: "억원", cases: "건", index_0_100: "점(0~100)" })[unit] ?? unit;
+function ObservationDownload({ name, sourceIds }: { name: string; sourceIds: string[] }) {
+  const rows = data.observations.filter((item) => sourceIds.includes(item.sourceId));
+  return <div className="public-result-bar"><p className="public-result-count">표로 받기<small>값마다 단위, 기준기간, 분모, 원문 위치가 함께 들어갑니다.</small></p><button type="button" onClick={() => downloadTable(name, ["출처", "지표", "집단", "값", "단위", "기준기간", "분모", "집계 수준", "원문 위치", "주석"],
+    rows.map((row) => [row.sourceId, row.metric, row.group, row.value ?? (row.valueStatus === "not_asked" ? "미조사" : ""), observationUnit(row.unit), row.referencePeriod, row.denominator, row.aggregationLevel, row.sourceLocation, row.notes]),
+    [["비교", "출처마다 답한 쪽과 분모가 달라 서로 더하거나 순위를 매기지 않음"], ...sourceIds.flatMap((id) => { const source = data.sources[id]; return [["출처", id, source.title, source.url, `자료 수집일 ${source.retrievedOn}`], ["한계", id, source.limits]]; })])}>관측치 {rows.length.toLocaleString("ko-KR")}개 내려받기(CSV)</button></div>;
 }
 
 function SourceLink({ sourceId }: { sourceId: string }) {
@@ -134,12 +142,14 @@ export default function PublicInstitutionDashboard() {
       <div className="public-section-heading"><div><p>03 · D05–D07 · D10</p><h2 id="ai-title">공공 AI 입력·도입·조달·지원 관측</h2><span>각 수치는 출처별 모집단과 문항 분모에만 해당합니다. D07은 AI를 포함한 계약 건수·비율이며 계약금액 또는 직원 AI 사용률이 아닙니다.</span></div><SourceLink sourceId={aiSourceId} /></div>
       <div className="public-controls" role="group" aria-label="공공 AI 관측 출처 선택"><label>출처<select value={aiSourceId} onChange={(event) => { lookup.ai = event.target.value; setAiSourceId(lookup.ai); }}>{aiSourceIds.map((id) => <option key={id} value={id}>{id} · {data.sources[id].title}</option>)}</select></label></div>
       <SourceContext sourceId={aiSourceId} />
+      <ObservationDownload name={`공공_AI_관측_${aiSourceId}`} sourceIds={[aiSourceId]} />
       <div className="public-table-wrap"><table className="public-table public-observation-table"><caption>수치마다 기준기간·집계 수준·분모를 함께 표시</caption><thead><tr><th scope="col">지표</th><th scope="col">집단</th><th scope="col">값</th><th scope="col">기준기간</th><th scope="col">분모·집계 수준</th><th scope="col">원문 위치·주석</th></tr></thead><tbody>{aiBody}</tbody></table></div>
     </section></div></details>
 
     <details className="public-detail" {...detail("benchmark")}><summary><span><b>상세 자료</b>혁신·일터 맥락과 출처 상태</span><small>D09 · D14 · D15 · D32 · D33 · D35</small></summary><div className="public-detail-content"><section className="public-section" aria-labelledby="benchmark-title">
       <div className="public-section-heading"><div><p>04 · D09 · D14 · D15 · D32 · D33 · D35</p><h2 id="benchmark-title">혁신·일터 맥락 벤치마크</h2><span>사업체·여성관리자 사업체·서비스업 기업·해외 공무원 응답은 관찰 단위와 모집단이 달라, 합산·순위·직접 성과비교를 하지 않습니다.</span></div></div>
       <div className="public-benchmark-grid">{benchmarkSourceIds.map((sourceId) => <article key={sourceId}><h3>{sourceId} · {data.sources[sourceId].title}</h3><p>{data.sources[sourceId].population}</p><SourceLink sourceId={sourceId} /><p className="public-benchmark-limit">{data.sources[sourceId].limits}</p></article>)}</div>
+      <ObservationDownload name="혁신_일터_벤치마크" sourceIds={benchmarkSourceIds} />
       <div className="public-table-wrap"><table className="public-table public-observation-table"><caption>출처 내부 수치 · 교차출처 비교 또는 통합 없음</caption><thead><tr><th scope="col">출처</th><th scope="col">지표·집단</th><th scope="col">값</th><th scope="col">기준기간</th><th scope="col">분모·집계 수준</th></tr></thead><tbody>{benchmarkBody}</tbody></table></div>
     </section>
 

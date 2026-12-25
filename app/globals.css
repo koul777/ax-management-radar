@@ -1364,7 +1364,17 @@ button:focus-visible, summary:focus-visible { outline: 3px solid color-mix(in sr
 .wps-item-size-matrix td > strong { color: #284c68; font-size: 11px; }
 .wps-item-size-matrix td > small { margin-top: 2px; color: #798996; font-size: 8px; }
 .wps-matrix-unavailable { display: block; color: #8a7048; font-size: 9px; line-height: 1.45; }
-@media (max-width: 440px) { .wps-item-size-matrix { padding: 10px; } .wps-item-size-matrix table { min-width: 700px; } .wps-item-size-matrix th, .wps-item-size-matrix td { min-width: 108px; padding: 8px 6px; } .wps-item-size-matrix tbody th, .wps-item-size-matrix thead th:first-child { min-width: 126px; max-width: 148px; } }
+/* A phone shows all five groups side by side: hidden columns gave no sign that they were there. */
+@media (max-width: 440px) { .wps-item-size-matrix { padding: 10px 6px; } .wps-item-size-matrix table { min-width: 256px; table-layout: fixed; } .wps-item-size-matrix th, .wps-item-size-matrix td { min-width: 0; padding: 8px 2px; word-break: keep-all; overflow-wrap: anywhere; } .wps-item-size-matrix tbody th, .wps-item-size-matrix thead th:first-child { width: 58px; min-width: 0; max-width: none; padding-left: 5px; } .wps-item-size-matrix thead th { font-size: 9px; } }
+.supplemental-filters input { min-width: 210px; padding: 9px 10px; border: 1px solid #cad7e1; border-radius: 7px; background: #fff; color: #324b60; font: inherit; }
+.supplemental-filters input:focus-visible { outline: 3px solid #8e75b2; outline-offset: 2px; }
+.supplemental-nobody { margin: 10px 0 0; color: #6b7d8b; font-size: 11px; line-height: 1.6; }
+.ai-use-comparison table { width: 100%; margin-top: 12px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ai-use-comparison caption { padding: 0 0 8px; color: #516d84; font-size: 11px; font-weight: 700; text-align: left; }
+.ai-use-comparison th, .ai-use-comparison td { padding: 10px 8px; border-top: 1px solid #e2e9ef; color: #3e5366; font-size: 12px; line-height: 1.5; text-align: left; vertical-align: top; word-break: keep-all; }
+.ai-use-comparison thead th { background: #eff5f9; color: #4d6579; font-size: 11px; }
+.ai-use-comparison td small { display: block; margin-top: 2px; color: #607583; font-size: 11px; }
+@media (max-width: 440px) { .ai-use-comparison th, .ai-use-comparison td { padding: 9px 5px; font-size: 11px; } .ai-use-comparison td small { font-size: 10px; } }
 @media (max-width: 640px) { .wps-explorer-controls { align-items: stretch; } .wps-explorer-controls label, .wps-explorer-controls select { width: 100%; } }
 
 /* Public AX network: management questions, complete item catalogue, evidence. */
@@ -1750,6 +1760,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid color-mix(in sr
 .public-result-count { margin: 0; color: #3e596a; font-size: 12px; font-weight: 800; }
 .public-result-count small { display: block; margin-top: 2px; color: #607583; font-size: 10px; font-weight: 500; }
 .public-result-bar button { min-height: 36px; padding: 7px 12px; border: 1px solid #1f777b; border-radius: 6px; background: #fff; color: #1f6468; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+.survey-download { display: flex; flex-wrap: wrap; gap: 8px; }
 .public-result-bar button:disabled, .ax-pilot-canvas button:disabled { opacity: .5; cursor: not-allowed; }
 .route-notice { width: min(1440px, calc(100% - 36px)); margin: 12px auto 0; padding: 10px 14px; border-left: 4px solid #c3985a; background: #fdf9f3; color: #5f5341; font-size: 12px; }
 .public-benchmark-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; }
@@ -1815,7 +1826,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid color-mix(in sr
   .research-filters p { margin: 0; }
   .supplemental-dataset > header { display: block; }
   .supplemental-dataset > header dl { margin-top: 12px; }
-  .supplemental-filters label, .supplemental-filters select { width: 100%; }
+  .supplemental-filters label, .supplemental-filters select, .supplemental-filters input { width: 100%; }
   .supplemental-findings, .supplemental-question-meta, .supplemental-group-grid { grid-template-columns: 1fr; }
   .ax-item-missing { grid-template-columns: 1fr; }
   .ax-operations-question { grid-template-columns: 1fr; }

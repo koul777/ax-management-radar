@@ -160,7 +160,6 @@ def distribution(frame: pd.DataFrame, column: str,
         "responses": [{
             "code": code, "label": label, "n": int(values.eq(code).sum()),
             "share": float(values.eq(code).sum() / valid_n) if valid_n else None,
-            "weighted_n": int((values.eq(code) & weighted.notna()).sum()),
             "weighted_share": float(weighted.where(values.eq(code)).sum() / weight_sum) if weight_sum > 0 else None,
         } for code, label in zip([1, 2, 99], labels)],
     }
@@ -187,6 +186,9 @@ def categorical_distribution(frame: pd.DataFrame, column: str, categories: list[
                              source_n: int) -> dict:
     """Complete response distribution with mutually explicit selection stages.
 
+    The answers carry no weighted_n of their own: in 2023 one public place has no weight, so n minus
+    weighted_n would give that one place's answer to every question.
+
     missing_n = nonresponse_n + invalid_n; excluded_n is structural ineligibility.
     unknown_n is inside valid_n only when 99 is an actual allowed category.
     """
@@ -209,7 +211,6 @@ def categorical_distribution(frame: pd.DataFrame, column: str, categories: list[
         "weight_sum": weight_sum,
         "responses": [{**category, "n": int(values.eq(category["code"]).sum()),
                        "share": float(values.eq(category["code"]).sum() / valid_n) if valid_n else None,
-                       "weighted_n": int((values.eq(category["code"]) & weights.notna()).sum()),
                        "weighted_share": float(weights.where(values.eq(category["code"])).sum() / weight_sum) if weight_sum > 0 else None}
                       for category in categories],
     }
@@ -452,6 +453,26 @@ def fit_innovation(frame: pd.DataFrame, outcome: str, *, conditional: bool = Fal
 
 
 MANAGEMENT_TERMS = ["hr_change", "suggestion", "training_plan"]
+MINIMUM_GROUP = 5  # no published row describes one to four places
+
+
+def industry_support_rows(counts: pd.DataFrame, common: list[str]) -> list[dict]:
+    """One row for each industry in the common-support model and one row for all the others.
+
+    Most other industries hold one to four public places. A row of their own would publish them, and
+    leaving only those rows out would let a reader subtract the rest from the sector total.
+    """
+    counts = counts.reindex(columns=[0, 1], fill_value=0)
+    kept = counts.index.isin(common)
+    rows = [{"industry": industry, "label": INDUSTRIES[industry], "public_n": int(row[1]), "private_n": int(row[0]),
+             "included_common_support": True} for industry, row in counts.loc[kept].iterrows()]
+    if not kept.all():
+        rest = counts.loc[~kept].sum()
+        rows.append({"industry": "other", "label": f"그 밖의 {int((~kept).sum())}개 업종 합계", "public_n": int(rest[1]),
+                     "private_n": int(rest[0]), "included_common_support": False})
+    if any(0 < row[key] < MINIMUM_GROUP for row in rows for key in ("public_n", "private_n")):
+        raise ValueError("industry_support would publish a group of one to four places")
+    return rows
 
 
 def readiness_cohort(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
@@ -477,13 +498,7 @@ def readiness_cohort(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             "stable_linked_n": int(len(stable_group)), "adopters2023_n": int(stable_group.ai.eq(1).sum()),
             "first_adoption_no_later_than2021_n": int((stable_group.ai.eq(1) & stable_group.intro_year2023.le(2021)).sum()),
         }
-    support = []
-    for term in MANAGEMENT_TERMS:
-        for name, sector in [("public", 1), ("private", 0)]:
-            for value, subset in stable.loc[stable.public.eq(sector)].groupby(term):
-                support.append({"variable": term, "group": name, "value": float(value),
-                                "n": int(len(subset)), "adopters": int(subset.ai.eq(1).sum())})
-    return stable, {"groups": groups, "management_support": support,
+    return stable, {"groups": groups,
                    "predictor_year": 2021, "outcome_year": 2023,
                    "definition": "2021과2023에연결되고부문구분이안정된사업체의2023현재AI활용",
                    "measurement": "DQ1029·DQ2016·EQ1004는각기준연도한해의평가/운영/훈련계획.2021과2023통합설문대응동일.",
@@ -757,9 +772,6 @@ def fit_readiness_logit_probability_sensitivity(pool: pd.DataFrame, *, source_gr
         return result
     industry = pd.get_dummies(complete.industry.astype(str), prefix="industry", drop_first=True, dtype=float)
     x = sm.add_constant(pd.concat([complete[numeric].astype(float), industry], axis=1), has_constant="add")
-    industry_event_counts = [{"industry": str(industry_code), "n": int(len(subset)), "events": int(subset.ai.sum()),
-                              "non_events": int(len(subset) - subset.ai.sum())}
-                             for industry_code, subset in complete.groupby("industry", observed=True)]
     matrix = x.to_numpy(dtype=float)
     rank = int(np.linalg.matrix_rank(matrix))
     if rank != x.shape[1] or len(complete) <= x.shape[1]:
@@ -776,7 +788,6 @@ def fit_readiness_logit_probability_sensitivity(pool: pd.DataFrame, *, source_gr
                       + "가 확인되어 유한 로짓 MLE와 확률 대비를 게시하지 않음.")
         result["withheld_reason"] = reason
         result["diagnostics"] = {"rank": rank, "parameters": int(x.shape[1]), "separation": separation,
-                                 "industry_event_counts": industry_event_counts,
                                  "converged": None, "covariance": None}
         return result
     try:
@@ -862,7 +873,6 @@ def fit_readiness_logit_probability_sensitivity(pool: pd.DataFrame, *, source_gr
     result["diagnostics"] = {"rank": rank, "parameters": int(x.shape[1]), "residual_df": int(fit.df_resid),
         "converged": bool(fit.converged), "covariance": "HC0 sandwich from statsmodels GLM; asymptotic normal delta-method CI",
         "separation": separation,
-        "industry_event_counts": industry_event_counts,
         "covariance_min_eigenvalue": eigenvalue, "covariance_symmetric": bool(np.allclose(covariance, covariance.T)),
         "max_abs_parameter": max_abs_parameter, "near_boundary_predictions_n": near_boundary,
         "standardized_probability_min": float(probability_values.min()), "standardized_probability_max": float(probability_values.max()),
@@ -876,11 +886,9 @@ def fit_readiness_logit_probability_sensitivity(pool: pd.DataFrame, *, source_gr
 def readiness_analysis(raw: pd.DataFrame, current: pd.DataFrame, source_groups: dict) -> tuple[list, dict]:
     lag, audit = readiness_cohort(raw)
     industry_counts = lag.groupby(["industry", "public"], observed=True).size().unstack(fill_value=0)
-    common = [industry for industry, row in industry_counts.iterrows() if row.get(0, 0) >= 5 and row.get(1, 0) >= 5]
+    common = [industry for industry, row in industry_counts.iterrows() if min(row.get(0, 0), row.get(1, 0)) >= MINIMUM_GROUP]
     audit["common_industry_rule"] = "2021 산업 대분류별 연결표본 공공·민간 각각 5곳 이상(분석 전 고정 기준)"
-    audit["industry_support"] = [{"industry": industry, "label": INDUSTRIES[industry], "public_n": int(row.get(1, 0)),
-                                  "private_n": int(row.get(0, 0)), "included_common_support": industry in common}
-                                 for industry, row in industry_counts.iterrows()]
+    audit["industry_support"] = industry_support_rows(industry_counts, common)
     shared = {"predictor_year": 2021, "source_groups": source_groups}
     models = [
         fit_readiness(lag, model_id="readiness_lag21_joint_ols", title="주 분석 · 2021 조직관리 → 2023 AI 현재 활용", primary=True, **shared),
@@ -907,10 +915,6 @@ def build_payload(raw: pd.DataFrame) -> dict:
               for weighted in [False, True] for outcome in ["aq3015", "aq3014"] for conditional in [False, True]]
     models += [fit_innovation(frame, outcome, exclude_finance=True) for outcome in ["aq3015", "aq3014"]]
     readiness_models, readiness_audit = readiness_analysis(raw, frame, groups)
-    counts = frame.groupby(["industry", "public"], observed=True).size().unstack(fill_value=0)
-    overlap = [{"industry": industry, "label": INDUSTRIES[industry], "public_n": int(row.get(1, 0)),
-                "private_n": int(row.get(0, 0)), "both_sectors_observed": bool(row.get(0, 0) > 0 and row.get(1, 0) > 0)}
-               for industry, row in counts.iterrows()]
     return {
         "meta": {
             "title": "사업체패널 · AX 조직관리의 공공·민간 비교",
@@ -926,7 +930,7 @@ def build_payload(raw: pd.DataFrame) -> dict:
                          "AI 영향 인식 ai045~049는 이 분석의 모든 회귀와 합성지수에서 제외.",
                          "공공과 민간의 목표·업종 분포가 다르며 동일 척도와 공통지지가 완전히 확보되었다고 주장하지 않음."],
         },
-        "governance": governance_items(frame), "key_items": key_items(frame), "models": models, "industry_overlap": overlap,
+        "governance": governance_items(frame), "key_items": key_items(frame), "models": models,
         "readiness_models": readiness_models, "readiness_audit": readiness_audit,
         "management_regression_status": {
             "status": "not_estimable", "column": "ai057", "reason": "AI 단체협약 예 응답이 공공·민간 모두 0건. 회귀 미실행.",

@@ -1,6 +1,7 @@
 "use client";
 
 import { CSSProperties, useMemo, useState } from "react";
+import { downloadTable } from "./download-file";
 import { SingleYearNotice } from "./year-selector";
 
 type GroupResult = {
@@ -324,6 +325,9 @@ function gapLabel(gap: number, a: string, b: string) {
   return `${gap > 0 ? a : b} +${Math.abs(gap).toFixed(2)}`;
 }
 
+/** Notes that must travel with the numbers, such as a model that could not be reproduced. */
+const fileNotes = (config: ComparisonDashboardConfig) => [["자료", config.source], ["표본", config.sampleLabel], ...(config.reproducibilityNote ? [["주의", config.reproducibilityNote]] : []), ...config.warnings.map((warning) => ["주의", warning])];
+
 function ItemAtlasSection({ config }: { config: ComparisonDashboardConfig }) {
   const [role, setRole] = useState<"all" | DescriptiveItemGroup["role"]>("all");
   const [gapFirst, setGapFirst] = useState(false);
@@ -392,6 +396,10 @@ function ItemAtlasSection({ config }: { config: ComparisonDashboardConfig }) {
         </div>
         <button aria-pressed={gapFirst} className={`gap-sort-button ${gapFirst ? "active" : ""}`} onClick={() => setGapFirst((current) => !current)} type="button">{gapFirst ? "개념 격차 큰 순" : "원 설문 순"}</button>
       </div>
+
+      <div className="public-result-bar"><p className="public-result-count">표로 받기<small>지금 보이는 개념과 문항마다 두 집단의 평균이 들어갑니다.</small></p><button type="button" onClick={() => downloadTable(`${config.variant}_문항_평균_${config.analysisYear}`, ["조사 연도", "구분", "개념", "변수", "문항", "집단", "평균(1~5점)", "집단 표본 수"],
+        visibleGroups.flatMap((group) => group.items.flatMap((item) => ([["a", config.groupA], ["b", config.groupB]] as const).map(([key, side]) => [config.analysisYear, itemRoleLabels[group.role], group.label, item.id, itemLabel(item.label), side.short, item[key], side.n]))),
+        [["평균", config.itemComparisonNote], ...fileNotes(config)])}>문항 {visibleGroups.reduce((sum, group) => sum + group.items.length, 0)}개 평균 내려받기(CSV)</button></div>
 
       <div className="concept-overview-heading">
         <div><span>1단계</span><div><strong>개념별 전체 산술평균</strong><small>막대 하나가 해당 개념의 모든 구성문항을 합산해 문항 수로 나눈 값입니다.</small></div></div>
@@ -963,6 +971,9 @@ export default function ComparisonDashboard({ config, requestedYear }: { config:
               </button>
             ))}
           </div>
+          <div className="public-result-bar"><p className="public-result-count">표로 받기<small>두 집단의 표준화 계수와 p값, 분석 수가 들어갑니다.</small></p><button type="button" onClick={() => downloadTable(`${config.variant}_회귀계수_${config.analysisYear}`, ["조사 연도", "변수", "집단", "계수", "p", "분석 수", "모형 R²"],
+            config.factors.flatMap((factor) => ([["a", config.groupA], ["b", config.groupB]] as const).map(([key, side]) => [config.analysisYear, factor.label, side.short, factor[key].beta, factor[key].p, side.n, side.r2])),
+            [["계수", "집단별로 따로 추정한 표준화 β. 한쪽만 p<.05라는 사실은 집단 간 차이의 검정이 아님"], ["통제", config.controls.join(" · ")], ...fileNotes(config)])}>계수 {config.factors.length * 2}개 내려받기(CSV)</button></div>
           <p className="chart-footnote">색 막대는 해당 집단에서 p&lt;.05인 관계, 회색은 p≥.05입니다. 유의성·계수 크기에 따른 표시 순서이며 개입 효과 순위가 아닙니다. 한쪽에서만 유의하다는 사실만으로 기관유형 차이가 확정되는 것은 아닙니다.</p>
         </article>
 

@@ -7,6 +7,9 @@ import AxModelCard, { type AnalysisModel, formatEffect, formatP } from "./ax-mod
 import { AxCausalResearch, AxManagementActions } from "./ax-management-research";
 import YearSelector from "./year-selector";
 import { useManualTabFocus } from "./tab-navigation";
+import { answerHeader, answerRows, matchesQuestion } from "./survey-questions";
+import { downloadTable } from "./download-file";
+import { ViewLink } from "./view-link";
 
 export type AnalysisView = "overview" | "models" | "governance" | "framework" | "perceptions" | "catalog" | "adoption";
 type View = AnalysisView;
@@ -86,7 +89,7 @@ function SizeComparison({ year, selectedSize, onSize }: { year: number; selected
     const yes = stats.responses.find((response) => response.code === 1);
     return percent(yes?.share) + " (" + yes?.n + "/" + stats.valid_n + ")";
   };
-  return <section className="ai-panel wps-size-comparison"><SectionHeading kicker="CHOOSE A COMPARISON" title="민간 규모를 나누어 비교하기" note="선택한 연도의 원표본 현황입니다. 규모 구간을 누르면 아래 문항 전체가 그 민간 집단으로 바뀝니다." /><div className="ax-table-scroll"><table><thead><tr><th scope="col">비교 집단</th><th scope="col">사업체 수</th><th scope="col">AI 현재 활용 · 비가중</th></tr></thead><tbody><tr><th scope="row">공공 전체 · 고정 비교 기준</th><td>{reference.public_n.toLocaleString("ko-KR")}</td><td>{statistic(reference, "public")}</td></tr>{explorer.size_groups.map((group) => { const slice = explorer.slices.find((item) => item.year === year && item.private_size_id === group.id); return slice ? <tr key={group.id}><th scope="row"><button type="button" aria-pressed={selectedSize === group.id} onClick={() => onSize(group.id)}>{privateName(group)}</button></th><td>{slice.private_n.toLocaleString("ko-KR")}</td><td>{statistic(slice, "private")}</td></tr> : null; })}</tbody></table></div><p className="ai-perception-note">괄호는 ‘AI 활용 응답수 / AI 문항 유효응답수’입니다. 부문 차이와 규모 구성의 차이를 함께 살펴보기 위한 표입니다. 공공과 민간의 업종·규모를 같게 맞춘 비교나 인과효과는 아닙니다.</p></section>;
+  return <section className="ai-panel wps-size-comparison"><SectionHeading kicker="CHOOSE A COMPARISON" title="민간 규모를 나누어 비교하기" note="선택한 연도의 원표본 현황입니다. 규모 구간을 누르면 아래 문항 전체가 그 민간 집단으로 바뀝니다." /><div className="ax-table-scroll"><table><thead><tr><th scope="col">비교 집단</th><th scope="col">사업체 수</th><th scope="col">AI 현재 활용 · 비가중</th></tr></thead><tbody><tr><th scope="row">공공 전체 · 고정 비교 기준</th><td>{reference.public_n.toLocaleString("ko-KR")}</td><td>{statistic(reference, "public")}</td></tr>{explorer.size_groups.map((group) => { const slice = explorer.slices.find((item) => item.year === year && item.private_size_id === group.id); return slice ? <tr key={group.id}><th scope="row"><button type="button" aria-pressed={selectedSize === group.id} onClick={() => onSize(group.id)}>{privateName(group)}</button></th><td>{slice.private_n.toLocaleString("ko-KR")}</td><td>{statistic(slice, "private")}</td></tr> : null; })}</tbody></table></div><p className="ai-perception-note">괄호는 ‘AI 활용 응답수 / AI 문항 유효응답수’입니다. 부문 차이와 규모 구성의 차이를 함께 살펴보기 위한 표입니다. 공공과 민간의 업종·규모를 같게 맞춘 비교나 인과효과는 아닙니다. <ViewLink view="research">다른 조사의 AI 이용 비율과 비교해도 되는지 보기</ViewLink></p></section>;
 }
 function WeightToggle({ weighted, onChange, slice }: { weighted: boolean; onChange: (next: boolean) => void; slice: Slice }) {
   return <div className="ai-perception-controls" role="group" aria-label="응답 비율 산출기준"><button type="button" aria-pressed={!weighted} onClick={() => onChange(false)}>원표본 비율</button><button type="button" aria-pressed={weighted} disabled={!slice.weighted_available} onClick={() => onChange(true)}>횡단면 가중 비율</button><span>{weighted ? slice.weight_note : "실제 유효응답 건수 기준 · 모집단 추정치 아님"}{!slice.weighted_available ? " · 이 조건의 유효 가중치 없음" : ""}</span></div>;
@@ -209,25 +212,51 @@ function ItemBlock({ item, weighted, privateLabel, year }: { item: KeyItem; weig
     {item.category === "attributed_perceptions" ? <p className="ai-model-caution">AI 영향 귀인형 인식 · 종속·설명·매개·조절변수로 사용하지 않습니다. 실제 생산성·직무만족·성과 변화가 아닙니다.</p> : null}
     <DistributionCard item={item} weighted={weighted} privateLabel={privateLabel} /><ItemSizeMatrix item={item} year={year} weighted={weighted} /><DistributionGap item={item} weighted={weighted} privateLabel={privateLabel} /><ItemMetadata item={item} privateLabel={privateLabel} /></>;
 }
-function DescriptiveView({ slice, sizeGroup, kind, onView }: { slice: Slice; sizeGroup?: SizeGroup; kind: "overview" | "catalog" | "governance" | "perceptions"; onView: (view: View) => void }) {
-  const [weighted, setWeighted] = useState(false);
-  const [category, setCategory] = useState("all");
+/** The name, concept and code of a question, and its wording where the file has it. */
+const searchTexts = new Map(explorer.slices.flatMap((slice) => slice.key_items).map((item) => [item.column, [item.label, item.column, item.concept, item.questionDetail?.exactQuestion, item.questionDetail?.itemPhrase]]));
+/** The five groups of the comparison table under each question, whatever private size is chosen above. */
+function questionRows(items: KeyItem[], years: number[]) {
+  return years.flatMap((year) => items.flatMap(({ column }) => explorer.size_groups.flatMap((group) => {
+    const item = explorer.slices.find((slice) => slice.year === year && slice.private_size_id === group.id)?.key_items.find((candidate) => candidate.column === column);
+    if (!item) return [];
+    const caution = item.category === "attributed_perceptions" ? "AI 영향 인식은 분포로만 사용" : "";
+    const rows = (name: string, stats: Distribution) => answerRows(["사업체패널조사(WPS)", year, item.column, item.label, name], stats, caution);
+    return [...(group.id === "all" ? rows("공공 전체", item.public) : []), ...rows(privateName(group), item.private)];
+  })));
+}
+function QuestionDownload({ items, year }: { items: KeyItem[]; year: number }) {
+  const save = (years: number[]) => downloadTable(`WPS_문항별_응답_${years.length > 1 ? `${Math.min(...years)}-${Math.max(...years)}` : years[0]}_${items.length}문항`, answerHeader, questionRows(items, years), [
+    ["분모", "비율(%)은 응답 수 ÷ 유효응답 수. 모름·불명은 문항 정의에 따라 유효응답에 들어가고 질문 비대상과 결측은 빠짐"],
+    ["가중 비율", "해당 연도 횡단면 사업체 가중치를 쓴 값이라 응답 수로는 다시 계산되지 않음"],
+    ["비교", "공공은 WPS의 sep=5 응답 사업체이며 법정 공공기관 전체가 아님. 규모와 업종을 맞춘 비교가 아니고 같은 사업체를 추적한 변화도 아님"],
+    ["출처", explorer.source.label],
+  ]);
+  return <div className="public-result-bar"><p className="public-result-count">표로 받기<small>공공 전체, 민간 전체, 민간 규모 세 구간의 응답 수와 분모, 원표본·가중 비율이 함께 들어갑니다.</small></p><div className="survey-download"><button type="button" disabled={items.length === 0} onClick={() => save([year])}>{year}년 문항 {items.length}개 내려받기(CSV)</button><button type="button" disabled={items.length === 0} onClick={() => save(explorer.years)}>조사한 모든 연도 내려받기(CSV)</button></div></div>;
+}
+function DescriptiveView({ slice, sizeGroup, kind, weighted: weightedChoice, onWeighted, onView }: { slice: Slice; sizeGroup?: SizeGroup; kind: "overview" | "catalog" | "governance" | "perceptions"; weighted: boolean; onWeighted: (next: boolean) => void; onView: (view: View) => void }) {
+  const weighted = weightedChoice && slice.weighted_available;
+  const [categoryChoice, setCategory] = useState("all");
   const [search, setSearch] = useState("");
   const privateLabel = privateName(sizeGroup);
   const candidates = slice.key_items.filter((item) => kind === "governance" ? item.category === "ax_operations" : kind === "perceptions" ? item.category === "attributed_perceptions" : true);
   const categories = Array.from(new Map(candidates.map((item) => [item.category, item.category_label])).entries());
-  const selected = candidates.filter((item) => (category === "all" || item.category === category) && (item.label + " " + item.column + " " + item.concept).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  // A year may lack the chosen category. The choice comes back with a year that has it.
+  const category = categories.some(([id]) => id === categoryChoice) ? categoryChoice : "all";
+  const selected = candidates.filter((item) => (category === "all" || item.category === category) && matchesQuestion(search, searchTexts.get(item.column) ?? []));
   const foundations = ["ai001", "dq1029", "dq2016", "eq1004"].map((column) => slice.key_items.find((item) => item.column === column)).filter((item): item is KeyItem => Boolean(item));
   const operations = slice.key_items.filter((item) => ["discussion_any", "ai059", "ai061"].includes(item.column));
   const unavailable = slice.unavailable_items;
+  const notAsked = search.trim() ? unavailable.filter((item) => matchesQuestion(search, searchTexts.get(item.column) ?? [item.label, item.column])) : [];
   return <>
     <section className="ai-panel ai-perception-panel ax-key-catalog">
       <SectionHeading kicker="PUBLIC AX NETWORK" title={kind === "overview" ? "공공과 민간의 차이, 도입과 조직관리 기반부터" : kind === "catalog" ? "핵심 문항 " + slice.key_items.length + "개 · 선택 연도 전체 비교" : kind === "governance" ? "공공과 민간은 AX를 어떻게 관리하는가" : "AI 영향에 대한 응답 분포"} note="연도·민간 규모를 선택하면 해당 조건의 문항·표본·응답 현황이 함께 바뀝니다." />
-      <DescriptiveContext slice={slice} sizeGroup={sizeGroup} /><WeightToggle weighted={weighted} onChange={setWeighted} slice={slice} />
+      <DescriptiveContext slice={slice} sizeGroup={sizeGroup} /><WeightToggle weighted={weighted} onChange={onWeighted} slice={slice} />
       <p className="ai-perception-note">모름·불명은 문항 정의에 따라 막대와 분모에 포함합니다. 질문 비대상·결측을 ‘아니요’로 바꾸지 않습니다. 빈도가 높다는 것과 좋은 관리라는 판단도 다릅니다.</p>
-      {kind === "catalog" ? <><div className="ax-filter-row" role="group" aria-label="핵심 문항 범주 선택"><button type="button" aria-pressed={category === "all"} onClick={() => setCategory("all")}>전체 {candidates.length}</button>{categories.map(([id, label]) => <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}>{label}</button>)}</div><label className="ax-catalog-search">문항·변수코드 검색<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="예: 훈련, 협의, dq1029" /></label><p className="ai-perception-note" role="status">{selected.length} / {slice.key_items.length}개 문항 표시</p></> : null}
+      {kind === "catalog" ? <><div className="ax-filter-row" role="group" aria-label="핵심 문항 범주 선택"><button type="button" aria-pressed={category === "all"} onClick={() => setCategory("all")}>전체 {candidates.length}</button>{categories.map(([id, label]) => <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}>{label}</button>)}</div><label className="ax-catalog-search">문항·변수코드 검색<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="예: 훈련계획, 노사협의회, dq1029" /></label><p className="ai-perception-note" role="status">{selected.length} / {slice.key_items.length}개 문항 표시</p></> : null}
+      <QuestionDownload items={kind === "overview" ? [...foundations, ...operations] : selected} year={slice.year} />
       {kind === "overview" ? <div className="ax-foundation-grid">{foundations.map((item) => <article key={item.id} className="ax-foundation-card"><div className="ax-public-question"><span>공공 AX 실무 질문</span><h3>{foundationQuestions[item.column].question}</h3></div><ItemBlock item={item} weighted={weighted} privateLabel={privateLabel} year={slice.year} /><p className="ax-measurement-guard">{foundationQuestions[item.column].limit}</p></article>)}</div> : <div className="ai-perception-list">{selected.map((item) => <section key={item.id} className={"ax-key-item " + (item.category === "attributed_perceptions" ? "perception-only" : "")}><ItemBlock item={item} weighted={weighted} privateLabel={privateLabel} year={slice.year} /></section>)}</div>}
-      {kind !== "overview" && selected.length === 0 ? <p className="ax-empty-state">{candidates.length ? "검색어·범주에 맞는 문항이 없습니다. 필터를 바꿔 주세요." : "이 연도에는 해당 문항의 공개 집계가 없습니다. 미조사와 문항 검증 전 상태는 아래 근거를 확인하세요. 0을 뜻하지 않습니다."}</p> : null}
+      {notAsked.length ? <p className="ax-empty-state" role="status"><strong>{slice.year}년에 제공하지 않는 문항 {notAsked.length}개</strong> {notAsked.map((item) => item.label).join(", ")}<br />{[...new Set(notAsked.map((item) => item.reason))].join(" ")}</p> : null}
+      {kind !== "overview" && selected.length === 0 && notAsked.length === 0 ? <p className="ax-empty-state">{candidates.length ? "검색어·범주에 맞는 문항이 없습니다. 필터를 바꿔 주세요." : "이 연도에는 해당 문항의 공개 집계가 없습니다. 미조사와 문항 검증 전 상태는 아래 근거를 확인하세요. 0을 뜻하지 않습니다."}</p> : null}
       {unavailable.length ? <details className="wps-unavailable-items"><summary>선택 연도에 제공하지 않는 문항과 이유 ({unavailable.length})</summary><ul>{unavailable.map((item) => <li key={item.column}><strong>{item.label}</strong> ({item.column}): {item.reason}</li>)}</ul></details> : null}
       {kind === "overview" ? <button className="ax-text-button" type="button" onClick={() => onView("catalog")}>선택 연도 핵심 {slice.key_items.length}개 문항 전체 비교 →</button> : null}
     </section>
@@ -305,6 +334,8 @@ export default function AiWorkplaceDashboard({ initialView = "overview", onViewC
   const [year, setYear] = useState(initialYearValid && initialYear ? initialYear : latestYear(explorer.years));
   const [privateSize, setPrivateSize] = useState(initialSizeValid && initialPrivateSize ? initialPrivateSize : "all");
   const [invalidNotice, setInvalidNotice] = useState(!initialYearValid || !initialSizeValid);
+  // Kept here, so that changing the year, the size or the tab never swaps weighted and unweighted numbers unasked.
+  const [weighted, setWeighted] = useState(false);
   const slice = useMemo(() => selectWpsExplorerSlice(explorer, year, privateSize), [year, privateSize]);
   const sizeGroup = explorer.size_groups.find((group) => group.id === privateSize);
   const descriptive = view === "overview" || view === "catalog" || view === "governance" || view === "perceptions";
@@ -335,7 +366,7 @@ export default function AiWorkplaceDashboard({ initialView = "overview", onViewC
     <div className="ai-view-tabs" role="tablist" aria-label="WPS 분석 보기" aria-orientation="horizontal">{tabs.map((tab, index) => <button key={tab.id} type="button" id={"wps-tab-" + tab.id} aria-controls="wps-view" aria-selected={view === tab.id} className={view === tab.id ? "active" : ""} data-tab-id={tab.id} onClick={() => selectView(tab.id)} onFocus={() => wpsTabs.onTabFocus(tab.id)} onBlur={wpsTabs.onTabBlur} onKeyDown={wpsTabs.onTabKeyDown} ref={wpsTabs.registerTab(tab.id)} role="tab" tabIndex={wpsTabs.focusedTabId === tab.id ? 0 : -1}><span>{String(index + 1).padStart(2, "0")}</span><strong>{tab.label}</strong><small>{tab.note}</small></button>)}</div>
     {view === "overview" ? <SizeComparison year={Number(year)} selectedSize={privateSize} onSize={(size) => updateExplorer(year, size)} /> : null}
     <div id="wps-view" role="tabpanel" aria-labelledby={"wps-tab-" + view}>
-      {descriptive && slice ? <DescriptiveView key={year + "-" + privateSize + "-" + view} slice={slice} sizeGroup={sizeGroup} kind={view} onView={selectView} /> : null}
+      {descriptive && slice ? <DescriptiveView key={view} slice={slice} sizeGroup={sizeGroup} kind={view} weighted={weighted} onWeighted={setWeighted} onView={selectView} /> : null}
       {view === "adoption" ? <><PrimaryReadinessContrastSummary /><ModelExplorer modelList={readinessModels} purpose="adoption" /></> : view === "models" ? <InnovationSupplement /> : view === "framework" ? <AxCausalResearch /> : null}
       {descriptive && !slice ? <p className="ax-empty-state">선택한 조건의 집계가 없습니다.</p> : null}
     </div>

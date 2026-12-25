@@ -9,7 +9,7 @@
     "dev": "vinext dev",
     "build": "vinext build",
     "start": "vinext start",
-    "test": "npm run build && node --test tests/dashboard-render.test.mjs tests/dashboard-navigation.test.mjs tests/orchestration-policy.test.mjs tests/institution-lookup.test.mjs",
+    "test": "npm run build && node --test tests/dashboard-render.test.mjs tests/dashboard-navigation.test.mjs tests/orchestration-policy.test.mjs tests/institution-lookup.test.mjs tests/survey-questions.test.mjs tests/small-groups.test.mjs",
     "test:orchestration": "node --test tests/orchestration-policy.test.mjs",
     "test:browser": "node scripts/qa_browser.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern .vercel",
@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.37.1",
@@ -38,7 +38,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "16.4.0",
     "nitro": "^3.0.260610-beta",
-    "react-server-dom-webpack": "19.2.6",
+    "react-server-dom-webpack": "19.2.9",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.59.3",

@@ -167,7 +167,8 @@ test("WPS regression pages retain fixed periods and do not inherit descriptive f
   assert.match(source, /readinessModels\.find\(\(item\) => item\.priority === "primary"\)/);
   assert.match(source, /p_holm/);
   assert.match(source, /model\?\.predictor_year === 2023/);
-  assert.match(source, /<DescriptiveView key=\{year \+ "-" \+ privateSize \+ "-" \+ view\}/);
+  // Changing the year or the size must not rebuild the view: that put weighted numbers back to unweighted and emptied the search without a word.
+  assert.match(source, /<DescriptiveView key=\{view\}[^>]* weighted=\{weighted\}/);
   assert.doesNotMatch(source, /distribution\.suppressed \|\| distribution\.small_sample/);
 });
 
@@ -762,7 +763,7 @@ test("AI impact perceptions retain every response category and remain descriptiv
       const stats = item[group];
       assert.deepEqual(stats.responses.map((response) => response.code), expectedCodes);
       assert.equal(stats.responses.reduce((sum, response) => sum + response.n, 0), stats.valid_n);
-      assert.equal(stats.responses.reduce((sum, response) => sum + response.weighted_n, 0), stats.weighted_n);
+      assert.ok(stats.responses.every((response) => !("weighted_n" in response)));
       assert.equal(stats.responses.filter((response) => response.code !== 99).reduce((sum, response) => sum + response.n, 0), stats.informative_n);
       assert.ok(stats.valid_n <= stats.raw_n);
       assert.ok(stats.weighted_n <= stats.valid_n);

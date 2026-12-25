@@ -85,7 +85,7 @@ for (const item of [...wps.key_items, ...wps.governance]) {
     const group = item[sector];
     assert.ok(group && group.valid_n <= group.eligible_n && group.weighted_n <= group.valid_n, `${item.id}/${sector}: invalid denominator`);
     assert.equal(group.responses.reduce((n, response) => n + response.n, 0), group.valid_n, `${item.id}/${sector}: response N mismatch`);
-    assert.equal(group.responses.reduce((n, response) => n + response.weighted_n, 0), group.weighted_n, `${item.id}/${sector}: weighted N mismatch`);
+    assert.ok(group.responses.every((response) => !("weighted_n" in response)), `${item.id}/${sector}: n minus weighted_n gives the answers of the few places without a weight`);
     if (group.source_n !== undefined) assert.equal(group.eligible_n + group.excluded_n, group.source_n);
     for (const field of ["share", "weighted_share"]) {
       const validN = field === "share" ? group.valid_n : group.weighted_n;
@@ -127,12 +127,12 @@ for (const year of explorer.years) {
         assert.ok(group.weighted_n <= group.valid_n, context);
         if (group.suppressed) {
           assert.ok(group.valid_n < 5, context);
-          assert.ok(group.responses.every((response) => ["n", "share", "weighted_n", "weighted_share"].every((field) => response[field] === null)), `${context}: suppressed values leaked`);
+          assert.ok(group.responses.every((response) => ["n", "share", "weighted_share"].every((field) => response[field] === null)), `${context}: suppressed values leaked`);
           continue;
         }
         assert.ok(group.valid_n === 0 || group.valid_n >= 5, `${context}: tiny distribution was not suppressed`);
         assert.equal(group.responses.reduce((n, response) => n + response.n, 0), group.valid_n, context);
-        assert.equal(group.responses.reduce((n, response) => n + response.weighted_n, 0), group.weighted_n, context);
+        assert.ok(group.responses.every((response) => !("weighted_n" in response)), `${context}: n minus weighted_n gives the answers of the few places without a weight`);
         for (const response of group.responses) {
           assert.equal(response.share, group.valid_n ? response.n / group.valid_n : null, context);
           assert.ok(response.weighted_share === null || (Number.isFinite(response.weighted_share) && response.weighted_share >= 0 && response.weighted_share <= 1), context);
