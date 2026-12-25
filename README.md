@@ -10,6 +10,19 @@
 - 저장소: [koul777/ax-management-radar](https://github.com/koul777/ax-management-radar)
 - 소개 영상(52.67초): [배경음악 있는 MP4](https://github.com/koul777/ax-management-radar/releases/download/ax-radar-promo-20260907/ax-management-radar.mp4) · [효과음만 있는 MP4](https://github.com/koul777/ax-management-radar/releases/download/ax-radar-promo-20260907/ax-management-radar-no-bgm.mp4) · [제작 도구와 음원 출처](docs/PROMO.md)
 
+## 업데이트 내역
+
+### 2026-12-25
+
+- 사업체패널, 공공 내부, 근로자, 개인 AI, 시민 서비스의 문항별 응답과 회귀계수를 CSV로 내려받습니다.
+- 사업체패널 화면에서 연도, 민간 규모, 탭을 바꿔도 고른 가중 비율과 검색어가 그대로 남습니다. 전에는 말없이 원표본 비율로 돌아갔습니다.
+- 띄어쓰기가 달라도 문항을 찾고, 설문 원문에서도 찾습니다.
+- 조사 여섯 가지의 AI 이용 비율을 서로 비교해도 되는지 `/?view=research`에서 한 표로 봅니다.
+- 화면에서 쓰지 않는데 1~4곳이 그대로 적혀 있던 표를 사업체패널 자료에서 뺐습니다.
+- React를 19.2.9로 올렸습니다.
+
+첫 화면과 문항 검색은 조금 느려졌을 수 있습니다. 값은 [잰 성능](#잰-성능)에, 그 전 내역은 [업데이트 내역](docs/CHANGELOG.md)에 있습니다.
+
 ## 누가 언제 쓰나
 
 | 쓰는 사람 | 하는 일 |
