@@ -62,6 +62,7 @@ export function useManualTabFocus<T extends TabId>(tabIds: readonly T[], activeT
     tabRefs.current.get(nextTabId)?.focus();
   }, [tabIds]);
 
-  const tabStopId = tabIds.includes(focusedTabId) ? focusedTabId : activeTabId;
+  // An address outside the tab list, such as the archived HCCP screen, still needs one tab the keyboard can reach.
+  const tabStopId = [focusedTabId, activeTabId].find((id) => tabIds.includes(id)) ?? tabIds[0];
   return { focusedTabId: tabStopId, registerTab, onTabFocus, onTabBlur, onTabKeyDown };
 }

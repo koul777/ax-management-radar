@@ -258,7 +258,7 @@ test("public-institution innovation view keeps institutional grades, public stat
   assert.match(text, /미조사/);
   assert.match(text, /KIPA 공공조직·인사 데이터 화면/);
   assert.match(text, /KLIPS 근로자 직장경험 화면/);
-  assert.equal((component.match(/<details className="public-detail">/g) ?? []).length, 3);
+  assert.equal((component.match(/<details className="public-detail"/g) ?? []).length, 3);
   assert.match(component, /기관순위·통합점수·인과효과를 만들지 않으며/);
   assert.doesNotMatch(component, /종합(?:점수|순위)|인과효과를 입증/);
   assert.ok(Object.values(data.sources).every((source) => source.dataAvailability && source.publicationScope && source.locallyHeldSummary));

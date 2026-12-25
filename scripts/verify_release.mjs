@@ -199,6 +199,7 @@ for (const basename of ["supplemental-public.json", "supplemental-kipa-digital.j
           assert.ok(group.responses.every((response) => response.n === null && response.share === null), `${question.id}/${group.id}: suppressed cells leaked`);
           continue;
         }
+        assert.ok(group.valid_n === 0 || group.valid_n >= 5, `${question.id}/${group.id}: distribution of ${group.valid_n} respondents was not suppressed`);
         if (!question.multiple_response) assert.equal(group.responses.reduce((n, r) => n + r.n, 0), group.valid_n);
         else assert.match(question.scale, /복수응답/, `${question.id}: multiple-response scale must be explicit`);
         for (const response of group.responses) {
@@ -206,6 +207,12 @@ for (const basename of ["supplemental-public.json", "supplemental-kipa-digital.j
           if (!group.valid_n) assert.equal(response.share, null);
           else assert.ok(Number.isFinite(response.share) && Math.abs(response.share - response.n / group.valid_n) < 1e-8, `${question.id}/${group.id}: share does not match valid N (allowing stored 8-decimal rounding)`);
         }
+      }
+      // One hidden group in a complete breakdown is simply the total minus the others.
+      const [total, ...parts] = question.groups;
+      for (const family of Object.values(Object.groupBy(parts, (group) => group.id.split("_")[0]))) {
+        const hidden = family.filter((group) => group.suppressed);
+        assert.ok(hidden.length !== 1 || family.reduce((n, group) => n + group.valid_n, 0) !== total.valid_n, `${question.id}/${hidden[0]?.id}: hidden answers can be recovered from the total`);
       }
     }
     for (const transition of dataset.transitions ?? []) {

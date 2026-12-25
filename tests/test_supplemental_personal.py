@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -25,6 +26,38 @@ class SupplementalPersonalTests(unittest.TestCase):
         self.assertNotEqual(q23[1], q24[1])
         self.assertIn("챗봇", q23[2])
         self.assertIn("생성형", q24[2])
+
+    def test_distributions_of_one_to_four_respondents_are_not_published(self):
+        rows = [{"code": 1, "label": "yes", "n": 4, "share": 1.0}]
+        hidden = analysis.suppress_small_group({"valid_n": 4, "responses": rows})
+        self.assertTrue(hidden["suppressed"])
+        self.assertEqual(hidden["responses"], [{"code": 1, "label": "yes", "n": None, "share": None}])
+        for valid_n in (0, 5):
+            self.assertNotIn("suppressed", analysis.suppress_small_group({"valid_n": valid_n, "responses": rows}))
+        for name in ("personal", "public", "kipa-digital", "workforce"):
+            for dataset in json.loads((ROOT / f"app/data/supplemental-{name}.json").read_text(encoding="utf-8"))["datasets"]:
+                for question in dataset["questions"]:
+                    for group in question["groups"]:
+                        if 0 < group["valid_n"] < 5:
+                            self.assertTrue(all(row["n"] is None and row["share"] is None for row in group["responses"]), f"{question['id']}/{group['id']}")
+
+    def test_a_small_group_is_counted_with_its_neighbour_so_the_total_does_not_reveal_it(self):
+        def group(group_id, yes, no):
+            n = yes + no
+            return {"id": group_id, "label": group_id, "eligible_n": n, "valid_n": n, "missing_n": 0, "structural_missing_n": 1, "unknown_n": 0,
+                    "responses": [{"code": "1", "label": "yes", "n": yes, "share": yes / n}, {"code": "2", "label": "no", "n": no, "share": no / n}]}
+        total, sixties, seventies = group("all", 12, 11), group("age_7", 10, 10), group("age_8", 2, 1)
+        joined = analysis.join_small_groups([total, sixties, seventies])
+        self.assertEqual([item["id"] for item in joined], ["all", "age_7__age_8"])
+        self.assertEqual((joined[1]["valid_n"], joined[1]["structural_missing_n"]), (23, 2))
+        self.assertEqual([(row["n"], round(row["share"], 4)) for row in joined[1]["responses"]], [(12, 0.5217), (11, 0.4783)])
+        self.assertEqual(analysis.join_small_groups([total, sixties, group("age_8", 3, 2)])[2]["id"], "age_8")
+        for name in ("personal", "public", "kipa-digital", "workforce"):
+            for dataset in json.loads((ROOT / f"app/data/supplemental-{name}.json").read_text(encoding="utf-8"))["datasets"]:
+                for question in dataset["questions"]:
+                    for family in {item["id"].split("_")[0] for item in question["groups"][1:]}:
+                        hidden = [item for item in question["groups"][1:] if item["id"].split("_")[0] == family and item.get("suppressed")]
+                        self.assertNotEqual(len(hidden), 1, f"{question['id']}: {family}")
 
     def test_user_followup_excludes_nonusers_instead_of_coding_zero(self):
         frame = pd.DataFrame({"use": [1, 2], "purpose": [1, float("nan")], "age": [1, 1]})

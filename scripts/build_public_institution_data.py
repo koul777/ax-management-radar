@@ -15,6 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "research" / "innovation-data-pack"
 OUT = ROOT / "app" / "data" / "public-institution-innovation.json"
+# Best to worst. An unlisted label stops the build so a changed source is noticed.
+GRADE_ORDER = ["매우우수", "우수", "보통", "미흡", "매우미흡", "가", "나", "다", "라", "마", "평가제외", "대상아님", "기타"]
 INCLUDED_SOURCE_IDS = {"D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10", "D14", "D15", "D32", "D33", "D35"}
 
 
@@ -27,7 +29,7 @@ def compact_source(row: dict) -> dict:
         "id": row["source_id"], "title": row["title"], "provider": row["provider"],
         "referencePeriod": row["reference_period"], "population": row["population"],
         "verificationStatus": row["verification_status"], "accessStatus": row["access_status"],
-        "licenseNote": row["license_note"], "limits": row["known_limits"], "url": row["landing_url"], "resourceUrl": row["resource_url"],
+        "licenseNote": row["license_note"], "limits": row["known_limits"], "retrievedOn": row["retrieved_on"], "url": row["landing_url"], "resourceUrl": row["resource_url"],
         "dataAvailability": row.get("data_availability", "Tier C · 공개 정보 확인"),
         "publicationScope": row.get("publication_scope", "공개된 집계·기관 공시 기록만 표시"),
         "locallyHeldSummary": row.get("locally_held_summary", "로컬 보유 상태를 별도 확인하지 않음"),
@@ -35,7 +37,7 @@ def compact_source(row: dict) -> dict:
 
 
 def distribution(rows: list[dict], grade_key: str = "grade") -> list[dict]:
-    return [{"label": label, "count": count} for label, count in Counter(row[grade_key] for row in rows).items()]
+    return [{"label": label, "count": count} for label, count in sorted(Counter(row[grade_key] for row in rows).items(), key=lambda item: GRADE_ORDER.index(item[0]))]
 
 
 def main() -> None:
@@ -52,6 +54,8 @@ def main() -> None:
         agency_by_source[row["source_id"]].append(row)
     agency_distributions = []
     for source_id, rows in agency_by_source.items():
+        if len({row["evaluation_year"] for row in rows}) != 1:
+            raise SystemExit(f"{source_id}: more than one evaluation year; the screen shows a single year per evaluation")
         agency_distributions.append({
             "sourceId": source_id, "evaluationYear": rows[0]["evaluation_year"],
             "graded": distribution([row for row in rows if row["record_status"] == "graded"]),

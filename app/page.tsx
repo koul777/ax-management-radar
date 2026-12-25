@@ -9,5 +9,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const initialSection: AnalysisView = section === "catalog" || section === "adoption" || section === "framework" || section === "models" || section === "governance" || section === "perceptions" ? section : "overview";
   const initialYear = typeof params.year === "string" ? params.year : undefined;
   const initialPrivateSize = typeof params.private_size === "string" ? params.private_size : undefined;
-  return <DashboardShell initialMenu={initialMenu} initialSection={initialSection} initialYear={initialYear} initialPrivateSize={initialPrivateSize} />;
+  const unknownRoute = Boolean((params?.view && params.view !== initialMenu) || (params?.section && params.section !== initialSection));
+  return <DashboardShell initialMenu={initialMenu} initialSection={initialSection} initialYear={initialYear} initialPrivateSize={initialPrivateSize} unknownRoute={unknownRoute} />;
 }

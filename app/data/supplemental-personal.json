@@ -2705,10 +2705,10 @@
               ]
             },
             {
-              "id": "employment_occupation_1_10",
-              "label": "직업분류 1~10 응답자(임금근로자 여부 미확인)",
-              "eligible_n": 3561,
-              "valid_n": 3561,
+              "id": "employment_occupation_1_10__employment_self_employed",
+              "label": "직업분류 1~10·21 응답자(자영업자가 5명 미만이라 합침, 임금근로자 여부 미확인)",
+              "eligible_n": 3565,
+              "valid_n": 3565,
               "missing_n": 0,
               "structural_missing_n": 0,
               "unknown_n": 0,
@@ -2717,84 +2717,37 @@
                   "code": "1",
                   "label": "거의 매일",
                   "n": 77,
-                  "share": 0.021623139567537208
+                  "share": 0.021598877980364656
                 },
                 {
                   "code": "2",
                   "label": "일주일에 한두 번",
                   "n": 297,
-                  "share": 0.08340353833192923
+                  "share": 0.08330995792426367
                 },
                 {
                   "code": "3",
                   "label": "1개월에 한두 번",
                   "n": 344,
-                  "share": 0.09660207806795844
+                  "share": 0.0964936886395512
                 },
                 {
                   "code": "4",
                   "label": "6개월에 한두 번",
                   "n": 359,
-                  "share": 0.10081437798371244
+                  "share": 0.10070126227208977
                 },
                 {
                   "code": "5",
                   "label": "최근 1년간 이용한 적 없음",
                   "n": 444,
-                  "share": 0.12468407750631845
+                  "share": 0.12454417952314166
                 },
                 {
                   "code": "9",
                   "label": "전혀 이용한 적 없음",
-                  "n": 2040,
-                  "share": 0.5728727885425442
-                }
-              ]
-            },
-            {
-              "id": "employment_self_employed",
-              "label": "자영업자(직업분류 21)",
-              "eligible_n": 4,
-              "valid_n": 4,
-              "missing_n": 0,
-              "structural_missing_n": 0,
-              "unknown_n": 0,
-              "responses": [
-                {
-                  "code": "1",
-                  "label": "거의 매일",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "2",
-                  "label": "일주일에 한두 번",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "3",
-                  "label": "1개월에 한두 번",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "4",
-                  "label": "6개월에 한두 번",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "5",
-                  "label": "최근 1년간 이용한 적 없음",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "9",
-                  "label": "전혀 이용한 적 없음",
-                  "n": 4,
-                  "share": 1.0
+                  "n": 2044,
+                  "share": 0.5733520336605891
                 }
               ]
             },
@@ -3114,10 +3067,10 @@
               ]
             },
             {
-              "id": "employment_occupation_1_10",
-              "label": "직업분류 1~10 응답자(임금근로자 여부 미확인)",
-              "eligible_n": 3561,
-              "valid_n": 3561,
+              "id": "employment_occupation_1_10__employment_self_employed",
+              "label": "직업분류 1~10·21 응답자(자영업자가 5명 미만이라 합침, 임금근로자 여부 미확인)",
+              "eligible_n": 3565,
+              "valid_n": 3565,
               "missing_n": 0,
               "structural_missing_n": 0,
               "unknown_n": 0,
@@ -3126,36 +3079,13 @@
                   "code": "1",
                   "label": "이용한 경험이 있다",
                   "n": 430,
-                  "share": 0.12075259758494805
+                  "share": 0.12061711079943899
                 },
                 {
                   "code": "2",
                   "label": "이용한 경험이 없다",
-                  "n": 3131,
-                  "share": 0.879247402415052
-                }
-              ]
-            },
-            {
-              "id": "employment_self_employed",
-              "label": "자영업자(직업분류 21)",
-              "eligible_n": 4,
-              "valid_n": 4,
-              "missing_n": 0,
-              "structural_missing_n": 0,
-              "unknown_n": 0,
-              "responses": [
-                {
-                  "code": "1",
-                  "label": "이용한 경험이 있다",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "2",
-                  "label": "이용한 경험이 없다",
-                  "n": 4,
-                  "share": 1.0
+                  "n": 3135,
+                  "share": 0.879382889200561
                 }
               ]
             },
@@ -4136,10 +4066,10 @@
               ]
             },
             {
-              "id": "employment_occupation_1_10",
-              "label": "직업분류 1~10 응답자(임금근로자 여부 미확인)",
-              "eligible_n": 3561,
-              "valid_n": 3561,
+              "id": "employment_occupation_1_10__employment_self_employed",
+              "label": "직업분류 1~10·21 응답자(자영업자가 5명 미만이라 합침, 임금근로자 여부 미확인)",
+              "eligible_n": 3565,
+              "valid_n": 3565,
               "missing_n": 0,
               "structural_missing_n": 0,
               "unknown_n": 0,
@@ -4148,72 +4078,31 @@
                   "code": "1",
                   "label": "전혀 관리를 못한다",
                   "n": 29,
-                  "share": 0.008143779837124403
+                  "share": 0.008134642356241234
                 },
                 {
                   "code": "2",
                   "label": "관리를 못하는 편이다",
                   "n": 320,
-                  "share": 0.08986239820275203
+                  "share": 0.08976157082748948
                 },
                 {
                   "code": "3",
                   "label": "보통이다",
                   "n": 1275,
-                  "share": 0.35804549283909015
+                  "share": 0.3576437587657784
                 },
                 {
                   "code": "4",
                   "label": "관리를 잘하는 편이다",
-                  "n": 1505,
-                  "share": 0.4226340915473182
+                  "n": 1506,
+                  "share": 0.4224403927068724
                 },
                 {
                   "code": "5",
                   "label": "매우 관리를 잘한다",
-                  "n": 432,
-                  "share": 0.12131423757371525
-                }
-              ]
-            },
-            {
-              "id": "employment_self_employed",
-              "label": "자영업자(직업분류 21)",
-              "eligible_n": 4,
-              "valid_n": 4,
-              "missing_n": 0,
-              "structural_missing_n": 0,
-              "unknown_n": 0,
-              "responses": [
-                {
-                  "code": "1",
-                  "label": "전혀 관리를 못한다",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "2",
-                  "label": "관리를 못하는 편이다",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "3",
-                  "label": "보통이다",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "4",
-                  "label": "관리를 잘하는 편이다",
-                  "n": 1,
-                  "share": 0.25
-                },
-                {
-                  "code": "5",
-                  "label": "매우 관리를 잘한다",
-                  "n": 3,
-                  "share": 0.75
+                  "n": 435,
+                  "share": 0.12201963534361851
                 }
               ]
             },
@@ -7780,66 +7669,31 @@
               ]
             },
             {
-              "id": "age_7",
-              "label": "60~69세",
-              "eligible_n": 52,
-              "valid_n": 52,
+              "id": "age_7__age_8",
+              "label": "60세 이상(70세 이상이 5명 미만이라 합침)",
+              "eligible_n": 56,
+              "valid_n": 56,
               "missing_n": 0,
-              "structural_missing_n": 1523,
+              "structural_missing_n": 3352,
               "unknown_n": 0,
               "responses": [
                 {
                   "code": "1",
                   "label": "업무를 위해",
-                  "n": 11,
-                  "share": 0.21153846153846154
+                  "n": 13,
+                  "share": 0.23214285714285715
                 },
                 {
                   "code": "2",
                   "label": "과제 등 학업을 위해",
-                  "n": 1,
-                  "share": 0.019230769230769232
-                },
-                {
-                  "code": "3",
-                  "label": "일상적인 정보검색을 위해",
-                  "n": 40,
-                  "share": 0.7692307692307693
-                },
-                {
-                  "code": "4",
-                  "label": "기타",
-                  "n": 0,
-                  "share": 0.0
-                }
-              ]
-            },
-            {
-              "id": "age_8",
-              "label": "70세 이상",
-              "eligible_n": 4,
-              "valid_n": 4,
-              "missing_n": 0,
-              "structural_missing_n": 1829,
-              "unknown_n": 0,
-              "responses": [
-                {
-                  "code": "1",
-                  "label": "업무를 위해",
                   "n": 2,
-                  "share": 0.5
-                },
-                {
-                  "code": "2",
-                  "label": "과제 등 학업을 위해",
-                  "n": 1,
-                  "share": 0.25
+                  "share": 0.03571428571428571
                 },
                 {
                   "code": "3",
                   "label": "일상적인 정보검색을 위해",
-                  "n": 1,
-                  "share": 0.25
+                  "n": 41,
+                  "share": 0.7321428571428571
                 },
                 {
                   "code": "4",
@@ -7920,72 +7774,37 @@
               ]
             },
             {
-              "id": "employment_self_employed",
-              "label": "취업자: 고용주·자영업자",
-              "eligible_n": 78,
-              "valid_n": 78,
+              "id": "employment_self_employed__employment_unpaid_family",
+              "label": "취업자: 고용주·자영업자·무급가족종사자(무급가족종사자가 5명 미만이라 합침)",
+              "eligible_n": 80,
+              "valid_n": 80,
               "missing_n": 0,
-              "structural_missing_n": 982,
+              "structural_missing_n": 1172,
               "unknown_n": 0,
               "responses": [
                 {
                   "code": "1",
                   "label": "업무를 위해",
                   "n": 18,
-                  "share": 0.23076923076923078
+                  "share": 0.225
                 },
                 {
                   "code": "2",
                   "label": "과제 등 학업을 위해",
                   "n": 5,
-                  "share": 0.0641025641025641
+                  "share": 0.0625
                 },
                 {
                   "code": "3",
                   "label": "일상적인 정보검색을 위해",
-                  "n": 54,
-                  "share": 0.6923076923076923
+                  "n": 56,
+                  "share": 0.7
                 },
                 {
                   "code": "4",
                   "label": "기타",
                   "n": 1,
-                  "share": 0.01282051282051282
-                }
-              ]
-            },
-            {
-              "id": "employment_unpaid_family",
-              "label": "취업자: 무급가족종사자",
-              "eligible_n": 2,
-              "valid_n": 2,
-              "missing_n": 0,
-              "structural_missing_n": 190,
-              "unknown_n": 0,
-              "responses": [
-                {
-                  "code": "1",
-                  "label": "업무를 위해",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "2",
-                  "label": "과제 등 학업을 위해",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "3",
-                  "label": "일상적인 정보검색을 위해",
-                  "n": 2,
-                  "share": 1.0
-                },
-                {
-                  "code": "4",
-                  "label": "기타",
-                  "n": 0,
-                  "share": 0.0
+                  "share": 0.0125
                 }
               ]
             },
@@ -8258,48 +8077,25 @@
               ]
             },
             {
-              "id": "age_7",
-              "label": "60~69세",
-              "eligible_n": 52,
-              "valid_n": 52,
+              "id": "age_7__age_8",
+              "label": "60세 이상(70세 이상이 5명 미만이라 합침)",
+              "eligible_n": 56,
+              "valid_n": 56,
               "missing_n": 0,
-              "structural_missing_n": 1523,
+              "structural_missing_n": 3352,
               "unknown_n": 0,
               "responses": [
                 {
                   "code": "1",
                   "label": "있다",
-                  "n": 6,
-                  "share": 0.11538461538461539
+                  "n": 7,
+                  "share": 0.125
                 },
                 {
                   "code": "2",
                   "label": "없다",
-                  "n": 46,
-                  "share": 0.8846153846153846
-                }
-              ]
-            },
-            {
-              "id": "age_8",
-              "label": "70세 이상",
-              "eligible_n": 4,
-              "valid_n": 4,
-              "missing_n": 0,
-              "structural_missing_n": 1829,
-              "unknown_n": 0,
-              "responses": [
-                {
-                  "code": "1",
-                  "label": "있다",
-                  "n": 1,
-                  "share": 0.25
-                },
-                {
-                  "code": "2",
-                  "label": "없다",
-                  "n": 3,
-                  "share": 0.75
+                  "n": 49,
+                  "share": 0.875
                 }
               ]
             },
@@ -8350,48 +8146,25 @@
               ]
             },
             {
-              "id": "employment_self_employed",
-              "label": "취업자: 고용주·자영업자",
-              "eligible_n": 78,
-              "valid_n": 78,
+              "id": "employment_self_employed__employment_unpaid_family",
+              "label": "취업자: 고용주·자영업자·무급가족종사자(무급가족종사자가 5명 미만이라 합침)",
+              "eligible_n": 80,
+              "valid_n": 80,
               "missing_n": 0,
-              "structural_missing_n": 982,
+              "structural_missing_n": 1172,
               "unknown_n": 0,
               "responses": [
                 {
                   "code": "1",
                   "label": "있다",
                   "n": 7,
-                  "share": 0.08974358974358974
+                  "share": 0.0875
                 },
                 {
                   "code": "2",
                   "label": "없다",
-                  "n": 71,
-                  "share": 0.9102564102564102
-                }
-              ]
-            },
-            {
-              "id": "employment_unpaid_family",
-              "label": "취업자: 무급가족종사자",
-              "eligible_n": 2,
-              "valid_n": 2,
-              "missing_n": 0,
-              "structural_missing_n": 190,
-              "unknown_n": 0,
-              "responses": [
-                {
-                  "code": "1",
-                  "label": "있다",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "2",
-                  "label": "없다",
-                  "n": 2,
-                  "share": 1.0
+                  "n": 73,
+                  "share": 0.9125
                 }
               ]
             },
@@ -9932,25 +9705,25 @@
               ]
             },
             {
-              "id": "age_7",
-              "label": "60~69세",
-              "eligible_n": 40,
-              "valid_n": 40,
+              "id": "age_7__age_8",
+              "label": "60세 이상(70세 이상이 5명 미만이라 합침)",
+              "eligible_n": 43,
+              "valid_n": 43,
               "missing_n": 0,
-              "structural_missing_n": 1585,
+              "structural_missing_n": 3356,
               "unknown_n": 0,
               "responses": [
                 {
                   "code": "1",
                   "label": "챗지피티(ChatGPT)",
-                  "n": 35,
-                  "share": 0.875
+                  "n": 37,
+                  "share": 0.8604651162790697
                 },
                 {
                   "code": "2",
                   "label": "코파일럿(Copilot)",
                   "n": 2,
-                  "share": 0.05
+                  "share": 0.046511627906976744
                 },
                 {
                   "code": "3",
@@ -9961,79 +9734,14 @@
                 {
                   "code": "4",
                   "label": "에이닷(A.)",
-                  "n": 1,
-                  "share": 0.025
+                  "n": 2,
+                  "share": 0.046511627906976744
                 },
                 {
                   "code": "5",
                   "label": "클로바엑스(ClovaX)",
                   "n": 2,
-                  "share": 0.05
-                },
-                {
-                  "code": "6",
-                  "label": "달리(DALL-E)",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "7",
-                  "label": "미드저니(Midjourney)",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "8",
-                  "label": "노벨 에이아이(NovelAI)",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "9",
-                  "label": "기타",
-                  "n": 0,
-                  "share": 0.0
-                }
-              ]
-            },
-            {
-              "id": "age_8",
-              "label": "70세 이상",
-              "eligible_n": 3,
-              "valid_n": 3,
-              "missing_n": 0,
-              "structural_missing_n": 1771,
-              "unknown_n": 0,
-              "responses": [
-                {
-                  "code": "1",
-                  "label": "챗지피티(ChatGPT)",
-                  "n": 2,
-                  "share": 0.6666666666666666
-                },
-                {
-                  "code": "2",
-                  "label": "코파일럿(Copilot)",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "3",
-                  "label": "제미나이(Gemini)",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "4",
-                  "label": "에이닷(A.)",
-                  "n": 1,
-                  "share": 0.3333333333333333
-                },
-                {
-                  "code": "5",
-                  "label": "클로바엑스(ClovaX)",
-                  "n": 0,
-                  "share": 0.0
+                  "share": 0.046511627906976744
                 },
                 {
                   "code": "6",
@@ -10842,19 +10550,19 @@
               ]
             },
             {
-              "id": "age_7",
-              "label": "60~69세",
-              "eligible_n": 40,
-              "valid_n": 40,
+              "id": "age_7__age_8",
+              "label": "60세 이상(70세 이상이 5명 미만이라 합침)",
+              "eligible_n": 43,
+              "valid_n": 43,
               "missing_n": 0,
-              "structural_missing_n": 1585,
+              "structural_missing_n": 3356,
               "unknown_n": 0,
               "responses": [
                 {
                   "code": "1",
                   "label": "업무를 위해",
                   "n": 12,
-                  "share": 0.3
+                  "share": 0.27906976744186046
                 },
                 {
                   "code": "2",
@@ -10866,66 +10574,19 @@
                   "code": "3",
                   "label": "취미 활동을 위해",
                   "n": 5,
-                  "share": 0.125
+                  "share": 0.11627906976744186
                 },
                 {
                   "code": "4",
                   "label": "일상적인 정보검색을 위해",
-                  "n": 19,
-                  "share": 0.475
+                  "n": 21,
+                  "share": 0.4883720930232558
                 },
                 {
                   "code": "5",
                   "label": "일상적 대화를 나누기 위해",
-                  "n": 4,
-                  "share": 0.1
-                },
-                {
-                  "code": "6",
-                  "label": "기타",
-                  "n": 0,
-                  "share": 0.0
-                }
-              ]
-            },
-            {
-              "id": "age_8",
-              "label": "70세 이상",
-              "eligible_n": 3,
-              "valid_n": 3,
-              "missing_n": 0,
-              "structural_missing_n": 1771,
-              "unknown_n": 0,
-              "responses": [
-                {
-                  "code": "1",
-                  "label": "업무를 위해",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "2",
-                  "label": "과제 등 학업을 위해",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "3",
-                  "label": "취미 활동을 위해",
-                  "n": 0,
-                  "share": 0.0
-                },
-                {
-                  "code": "4",
-                  "label": "일상적인 정보검색을 위해",
-                  "n": 2,
-                  "share": 0.6666666666666666
-                },
-                {
-                  "code": "5",
-                  "label": "일상적 대화를 나누기 위해",
-                  "n": 1,
-                  "share": 0.3333333333333333
+                  "n": 5,
+                  "share": 0.11627906976744186
                 },
                 {
                   "code": "6",
@@ -11416,48 +11077,25 @@
               ]
             },
             {
-              "id": "age_7",
-              "label": "60~69세",
-              "eligible_n": 40,
-              "valid_n": 40,
+              "id": "age_7__age_8",
+              "label": "60세 이상(70세 이상이 5명 미만이라 합침)",
+              "eligible_n": 43,
+              "valid_n": 43,
               "missing_n": 0,
-              "structural_missing_n": 1585,
+              "structural_missing_n": 3356,
               "unknown_n": 0,
               "responses": [
                 {
                   "code": "1",
                   "label": "예",
-                  "n": 7,
-                  "share": 0.175
+                  "n": 8,
+                  "share": 0.18604651162790697
                 },
                 {
                   "code": "2",
                   "label": "아니오",
-                  "n": 33,
-                  "share": 0.825
-                }
-              ]
-            },
-            {
-              "id": "age_8",
-              "label": "70세 이상",
-              "eligible_n": 3,
-              "valid_n": 3,
-              "missing_n": 0,
-              "structural_missing_n": 1771,
-              "unknown_n": 0,
-              "responses": [
-                {
-                  "code": "1",
-                  "label": "예",
-                  "n": 1,
-                  "share": 0.3333333333333333
-                },
-                {
-                  "code": "2",
-                  "label": "아니오",
-                  "n": 2,
-                  "share": 0.6666666666666666
+                  "n": 35,
+                  "share": 0.813953488372093
                 }
               ]
             },

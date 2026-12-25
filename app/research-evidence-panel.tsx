@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import evidence from "./data/research-evidence.json";
+import { ViewLink } from "./view-link";
 
 type Tier = "all" | "primary_text" | "text_index" | "abstract_index" | "metadata";
 
@@ -9,11 +10,11 @@ const tierLabel = { primary_text: "본문 확인", text_index: "본문 검색 �
 const statusLabel = { raw_reviewed: "원자료 검토", metadata_only: "메타데이터만", not_fully_audited: "완전 감사 전" };
 
 function activeDataView(datasetName: string) {
-  if (datasetName === "WPS") return "?view=ax";
-  if (/^KIPA (2015|2019|2020|2022|2023)$/.test(datasetName)) return `?view=public-data&year=${datasetName.slice(-4)}`;
-  if (datasetName.startsWith("KLIPS")) return "?view=klips";
-  if (datasetName.startsWith("KISDI") || datasetName === "KMP") return "?view=personal-ai";
-  if (datasetName.startsWith("NIA")) return "?view=citizen";
+  if (datasetName === "WPS") return { view: "ax" as const };
+  if (/^KIPA (2015|2019|2020|2022|2023)$/.test(datasetName)) return { view: "public-data" as const, year: datasetName.slice(-4) };
+  if (datasetName.startsWith("KLIPS")) return { view: "klips" as const };
+  if (datasetName.startsWith("KISDI") || datasetName === "KMP") return { view: "personal-ai" as const };
+  if (datasetName.startsWith("NIA")) return { view: "citizen" as const };
   return null;
 }
 
@@ -32,6 +33,6 @@ export default function ResearchEvidencePanel() {
       <div className="research-study-list">{filtered.map((study) => <details key={study.id} className="research-study"><summary><span className={`research-tier ${study.tier}`}>{tierLabel[study.tier as keyof typeof tierLabel]}</span><div><strong>{study.dataset}</strong><h3>{study.title}</h3><p>{study.citation} · {study.unit}</p></div></summary><dl><div><dt>설명변수 X</dt><dd>{study.x}</dd></div><div><dt>결과 Y</dt><dd>{study.y}</dd></div><div><dt>매개·조절·기제</dt><dd>{study.mechanism}</dd></div><div><dt>통제</dt><dd>{study.controls}</dd></div><div><dt>방법</dt><dd>{study.method}</dd></div><div><dt>전이 한계</dt><dd>{study.transferLimit}</dd></div></dl><a href={study.sourceUrl} target="_blank" rel="noreferrer">공개 근거 링크 ↗</a></details>)}</div>
       {filtered.length === 0 ? <p className="ax-empty-state">선택한 조건에 맞는 연구가 없습니다.</p> : null}
     </section>
-    <section className="ai-panel"><div className="ai-panel-heading"><div><span>DATA CAPABILITY, NOT RESULTS</span><div><h2>자료별 현재 확인 범위</h2><p>검토 상태는 분석 결과의 개수나 완료를 뜻하지 않습니다. 원시 개인·사업체 응답은 이 화면에 포함하지 않습니다.</p></div></div></div><div className="research-dataset-grid">{evidence.datasets.map((item) => { const view = activeDataView(item.name); return <article key={item.name}><span className={`research-status ${item.status}`}>{statusLabel[item.status as keyof typeof statusLabel]}</span><h3>{item.name}</h3><p>{item.scope}</p><small>{item.note}</small>{view ? <a className="research-data-link" href={view}>자료 화면 열기 →</a> : null}</article>; })}</div></section>
+    <section className="ai-panel"><div className="ai-panel-heading"><div><span>DATA CAPABILITY, NOT RESULTS</span><div><h2>자료별 현재 확인 범위</h2><p>검토 상태는 분석 결과의 개수나 완료를 뜻하지 않습니다. 원시 개인·사업체 응답은 이 화면에 포함하지 않습니다.</p></div></div></div><div className="research-dataset-grid">{evidence.datasets.map((item) => { const view = activeDataView(item.name); return <article key={item.name}><span className={`research-status ${item.status}`}>{statusLabel[item.status as keyof typeof statusLabel]}</span><h3>{item.name}</h3><p>{item.scope}</p><small>{item.note}</small>{view ? <ViewLink className="research-data-link" {...view}>자료 화면 열기 →</ViewLink> : null}</article>; })}</div></section>
   </section>;
 }

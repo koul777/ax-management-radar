@@ -96,6 +96,39 @@ def _response_rows(values: pd.Series, labels: dict[int, str], unknown_codes: set
     return rows, valid_n, int((~present).sum()), unknown_n
 
 
+# Hiding one small group alone does not protect it: the total minus the other groups gives its answers back.
+# A group of one to four valid answers is therefore counted together with its neighbour.
+SMALL_GROUP_NEIGHBOURS = [
+    ("age_8", "age_7", "60세 이상(70세 이상이 5명 미만이라 합침)"),
+    ("employment_unpaid_family", "employment_self_employed", "취업자: 고용주·자영업자·무급가족종사자(무급가족종사자가 5명 미만이라 합침)"),
+    ("employment_self_employed", "employment_occupation_1_10", "직업분류 1~10·21 응답자(자영업자가 5명 미만이라 합침, 임금근로자 여부 미확인)"),
+]
+
+
+def join_small_groups(groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    for small_id, neighbour_id, label in SMALL_GROUP_NEIGHBOURS:
+        found = {group["id"]: group for group in groups}
+        small, neighbour = found.get(small_id), found.get(neighbour_id)
+        if not small or not neighbour or not 0 < small["valid_n"] < 5:
+            continue
+        joined = {**neighbour, "id": f"{neighbour_id}__{small_id}", "label": label}
+        for field in ("eligible_n", "valid_n", "missing_n", "structural_missing_n", "unknown_n"):
+            joined[field] = neighbour[field] + small[field]
+        counts: dict[str, dict[str, Any]] = {row["code"]: dict(row) for row in neighbour["responses"]}
+        for row in small["responses"]:
+            counts.setdefault(row["code"], {**row, "n": 0})["n"] += row["n"]
+        joined["responses"] = [{**row, "share": row["n"] / joined["valid_n"]} for row in counts.values()]
+        groups = [joined if group is neighbour else group for group in groups if group is not small]
+    return groups
+
+
+def suppress_small_group(group: dict[str, Any]) -> dict[str, Any]:
+    """Hide the distribution of a group with one to four valid answers, as the KIPA and WPS bundles do."""
+    if not 0 < group["valid_n"] < 5:
+        return group
+    return {**group, "suppressed": True, "responses": [{**row, "n": None, "share": None} for row in group["responses"]]}
+
+
 def make_question(
     frame: pd.DataFrame,
     *, question_id: str, label: str, dimension: str, period: int,
@@ -379,6 +412,9 @@ def main() -> None:
     (PRIVATE / "kisdi_source_verification.json").write_text(json.dumps(source_check, ensure_ascii=False, indent=2), encoding="utf-8")
     payload = {"datasets": [build_kisdi(), build_kmp()]}
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    for dataset in payload["datasets"]:
+        for question in dataset["questions"]:
+            question["groups"] = [suppress_small_group(group) for group in join_small_groups(question["groups"])]
     args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     write_report(source_check, payload)
     print(json.dumps({"output": str(args.output), "datasets": [d["id"] for d in payload["datasets"]], "kisdi_hash_match": source_check["all_expected_sav_matched"]}, ensure_ascii=False))
