@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { answerHeader, answerRows, matchesQuestion } from "../app/survey-questions.ts";
+import { answerHeader, answerRows, matchesQuestion, questionMatcher, questionText } from "../app/survey-questions.ts";
 
 const load = async (name) => JSON.parse(await readFile(new URL(`../app/data/${name}.json`, import.meta.url), "utf8"));
 const at = (name) => answerHeader.indexOf(name);
@@ -34,6 +34,14 @@ test("questions are found by their words whatever the spacing, and only when eve
   const texts = ["비법정 교육훈련 사전 계획", "eq1004", "교육훈련 계획화", undefined];
   for (const query of ["훈련계획", "훈련 계획", "교육 훈련", "EQ1004", "", "  "]) assert.ok(matchesQuestion(query, texts), query);
   for (const query of ["훈련 채용", "계획 dq1029"]) assert.ok(!matchesQuestion(query, texts), query);
+});
+
+test("indexed questions preserve field boundaries, Unicode and all-term matching", () => {
+  const key = questionText(["교 육·훈련", undefined, "ＥＱ１００４", "조직 (운영)"]);
+  for (const [query, expected] of [["", true], [" · ", true], ["조직운영 훈련", true], ["eq1004 교육", true],
+    ["훈련EQ", false], ["eq1004조직", false], ["운영 공공", false]]) {
+    assert.equal(questionMatcher(query)(key), expected, query);
+  }
 });
 
 test("the comparison guide shows each AI-use rate with its own denominator and pairs only the same question", async () => {

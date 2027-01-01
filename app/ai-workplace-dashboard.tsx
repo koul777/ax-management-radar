@@ -7,7 +7,7 @@ import AxModelCard, { type AnalysisModel, formatEffect, formatP } from "./ax-mod
 import { AxCausalResearch, AxManagementActions } from "./ax-management-research";
 import YearSelector from "./year-selector";
 import { useManualTabFocus } from "./tab-navigation";
-import { answerHeader, answerRows, matchesQuestion } from "./survey-questions";
+import { answerHeader, answerRows, questionMatcher, questionText } from "./survey-questions";
 import { downloadTable } from "./download-file";
 import { ViewLink } from "./view-link";
 
@@ -213,7 +213,13 @@ function ItemBlock({ item, weighted, privateLabel, year }: { item: KeyItem; weig
     <DistributionCard item={item} weighted={weighted} privateLabel={privateLabel} /><ItemSizeMatrix item={item} year={year} weighted={weighted} /><DistributionGap item={item} weighted={weighted} privateLabel={privateLabel} /><ItemMetadata item={item} privateLabel={privateLabel} /></>;
 }
 /** The name, concept and code of a question, and its wording where the file has it. */
-const searchTexts = new Map(explorer.slices.flatMap((slice) => slice.key_items).map((item) => [item.column, [item.label, item.column, item.concept, item.questionDetail?.exactQuestion, item.questionDetail?.itemPhrase]]));
+const searchTexts = (() => {
+  const byColumn = new Map<string, KeyItem>();
+  for (const slice of explorer.slices) for (const item of slice.key_items) byColumn.set(item.column, item);
+  return new Map([...byColumn].map(([column, item]) => [column, questionText([
+    item.label, column, item.concept, item.questionDetail?.exactQuestion, item.questionDetail?.itemPhrase,
+  ])]));
+})();
 /** The five groups of the comparison table under each question, whatever private size is chosen above. */
 function questionRows(items: KeyItem[], years: number[]) {
   return years.flatMap((year) => items.flatMap(({ column }) => explorer.size_groups.flatMap((group) => {
@@ -242,11 +248,12 @@ function DescriptiveView({ slice, sizeGroup, kind, weighted: weightedChoice, onW
   const categories = Array.from(new Map(candidates.map((item) => [item.category, item.category_label])).entries());
   // A year may lack the chosen category. The choice comes back with a year that has it.
   const category = categories.some(([id]) => id === categoryChoice) ? categoryChoice : "all";
-  const selected = candidates.filter((item) => (category === "all" || item.category === category) && matchesQuestion(search, searchTexts.get(item.column) ?? []));
+  const matches = questionMatcher(search);
+  const selected = candidates.filter((item) => (category === "all" || item.category === category) && matches(searchTexts.get(item.column) ?? ""));
   const foundations = ["ai001", "dq1029", "dq2016", "eq1004"].map((column) => slice.key_items.find((item) => item.column === column)).filter((item): item is KeyItem => Boolean(item));
   const operations = slice.key_items.filter((item) => ["discussion_any", "ai059", "ai061"].includes(item.column));
   const unavailable = slice.unavailable_items;
-  const notAsked = search.trim() ? unavailable.filter((item) => matchesQuestion(search, searchTexts.get(item.column) ?? [item.label, item.column])) : [];
+  const notAsked = search.trim() ? unavailable.filter((item) => matches(searchTexts.get(item.column) ?? questionText([item.label, item.column]))) : [];
   return <>
     <section className="ai-panel ai-perception-panel ax-key-catalog">
       <SectionHeading kicker="PUBLIC AX NETWORK" title={kind === "overview" ? "공공과 민간의 차이, 도입과 조직관리 기반부터" : kind === "catalog" ? "핵심 문항 " + slice.key_items.length + "개 · 선택 연도 전체 비교" : kind === "governance" ? "공공과 민간은 AX를 어떻게 관리하는가" : "AI 영향에 대한 응답 분포"} note="연도·민간 규모를 선택하면 해당 조건의 문항·표본·응답 현황이 함께 바뀝니다." />

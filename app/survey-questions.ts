@@ -1,9 +1,19 @@
 const letters = (text: string) => text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
-/** Every typed word must be in one of the texts. Spaces, middle dots and brackets do not matter, so 훈련계획 finds "훈련 계획". */
+// A newline cannot occur inside a normalized word. It keeps a match from
+// crossing from the end of a question into the beginning of its code.
+export function questionText(texts: Array<string | undefined>) {
+  return texts.map((text) => letters(text ?? "")).join("\n");
+}
+
+/** Split and normalize a search once per keystroke, then test all indexed questions. */
+export function questionMatcher(query: string) {
+  const words = query.split(/\s+/).map(letters).filter(Boolean);
+  return (text: string) => words.every((word) => text.includes(word));
+}
+
 export function matchesQuestion(query: string, texts: Array<string | undefined>) {
-  const fields = texts.map((text) => letters(text ?? ""));
-  return query.split(/\s+/).map(letters).filter(Boolean).every((word) => fields.some((field) => field.includes(word)));
+  return questionMatcher(query)(questionText(texts));
 }
 
 export type Cell = string | number | null | undefined;

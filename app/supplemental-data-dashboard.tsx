@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import AxModelCard, { type AnalysisModel } from "./ax-model-card";
 import YearSelector from "./year-selector";
 import KipaUsageNotice from "./kipa-usage-notice";
-import { answerHeader, answerRows, matchesQuestion } from "./survey-questions";
+import { answerHeader, answerRows, questionMatcher, questionText } from "./survey-questions";
 import { downloadTable } from "./download-file";
 import { ViewLink } from "./view-link";
 
@@ -70,8 +70,18 @@ export default function SupplementalDataDashboard({ bundles, title, description,
   const years = Array.from(new Set(selected.flatMap((dataset) => dataset.years))).sort((left, right) => left - right);
   const inYear = selected.filter((dataset) => year === "all" || dataset.years.some((value) => String(value) === year));
   const questionsInYear = inYear.flatMap((dataset) => dataset.questions.filter((question) => year === "all" || String(question.period) === year));
-  const shows = (question: Question) => (dimension === "all" || question.dimension === dimension) && matchesQuestion(search, [question.label, dimensionLabel(question.dimension), question.source_code]);
-  const found = questionsInYear.filter(shows).length;
+  const searching = Boolean(search.trim());
+  const searchTexts = useMemo(() => {
+    const texts = new Map<Question, string>();
+    if (searching) for (const dataset of datasets) for (const question of dataset.questions) {
+      texts.set(question, questionText([question.label, dimensionLabel(question.dimension), question.source_code]));
+    }
+    return texts;
+  }, [datasets, searching]);
+  const matches = questionMatcher(search);
+  const visible = new Set(questionsInYear.filter((question) =>
+    (dimension === "all" || question.dimension === dimension) && (!searching || matches(searchTexts.get(question) ?? ""))));
+  const found = visible.size;
   const dimensions = Array.from(new Set(questionsInYear.map((question) => question.dimension)));
   function chooseYear(value: string) {
     setYear(value);
@@ -93,7 +103,7 @@ export default function SupplementalDataDashboard({ bundles, title, description,
     {search.trim() && found === 0 ? <p className="ax-empty-state">찾는 말이 들어간 문항이 없습니다. 낱말을 줄이거나 연도와 자료를 ‘모든’으로 바꿔 보세요.</p> : null}
     <section className="ai-panel supplemental-reading"><strong>자료마다 답할 수 있는 질문이 다릅니다.</strong><p>공공조직의 관리 여건, 근로자의 직장 경험, 개인의 AI 이용, 시민의 서비스 경험을 각각 봅니다. 서로 다른 조사의 응답자를 합치거나, 민간 응답자가 없는 자료를 공공·민간 비교로 바꾸지 않습니다. <ViewLink view="research">AI 이용 비율을 다른 조사와 비교해도 되는지 보기</ViewLink></p>{datasets.every((dataset) => dataset.scope_type === "public_internal") ? <p>여기의 연도별 자료는 서로 다른 주제의 조사입니다. 연도 선택은 해당 조사를 여는 기능이며, 같은 조직의 변화를 추적한 추세는 아닙니다.</p> : null}</section>
     {inYear.map((dataset) => {
-      const questions = dataset.questions.filter((question) => (year === "all" || String(question.period) === year) && shows(question));
+      const questions = dataset.questions.filter((question) => visible.has(question));
       if (search.trim() && questions.length === 0) return null;
       const usagePending = dataset.publication_status === "pending_usage_confirmation";
       const sample = year === "all" || dataset.years.length === 1 ? dataset.sample : dataset.samples_by_year?.[year];
